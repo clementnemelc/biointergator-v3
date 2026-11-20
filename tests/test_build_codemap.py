@@ -252,6 +252,14 @@ def test_undocumented_public_function_count(project):
     assert counts["src/demo/__init__.py"] == 1
 
 
+def test_test_files_are_not_counted_as_undocumented(project):
+    write_py(project / "tests" / "test_demo.py", "def test_bare():\n    assert True\n")
+    files = tool.iter_py_files(project)
+    index = tool.build_index(files)
+    counts = {i["path"]: tool.undoc_public(i) for i in tool.analyse(project, files, index)}
+    assert counts["tests/test_demo.py"] == 0
+
+
 def test_excluded_dirs_are_not_scanned(project):
     # excluded names must be ignored even when they sit inside a scanned dir
     for dirname in ("src/demo/v2_import", "src/data", "tools/.tmp", "v2_import", ".tmp"):

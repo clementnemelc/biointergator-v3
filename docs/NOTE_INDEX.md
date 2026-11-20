@@ -2,7 +2,7 @@
 
 # 筆記索引
 
-7 份筆記（active 7）、7 條筆記之間的邊、0 個孤立節點、1 條指向 `v2_import/` 的外部參考。
+7 份筆記（active 7）、7 條筆記之間的邊、0 個孤立節點、2 條指向 `v2_import/` 的外部參考。
 
 > 箭頭方向與 `templates/NOTE_RULES.md` 一致：從這份筆記指向它的依據。
 
@@ -21,7 +21,7 @@
 |---|---|---|
 | `docs/NOTEBOOK.md` | active | 記錄每個量測與產生它的指令、V1 artifact 的真實參數與負面結果，讓引用數字前有得查。 |
 | `docs/V3_INIT_GROWTH_LITREVIEW.md` | active | 「初始化規則」與「生長準則」這兩個方向目前的研究內容是什麼？哪些已擁擠、哪些還有空間？ |
-| `docs/V3_OVERVIEW.md` | active | v3 暫定整理：要做什麼？為了解決什麼問題？這個問題成立嗎？成立的依據是什麼？ |
+| `docs/V3_OVERVIEW.md` | active | v3 要做什麼？為了解決什麼問題？這個問題成立嗎？成立的依據是什麼？（2026-11-21 改版：轉向邊緣閉環 BCI） |
 | `docs/V3_WHY_CONSTRUCTIVE.md` | active | 「建構式生長演算法的搜索領域不在梯度下降／EDA 範圍內」這個主張是否成立？作為 v3「為什麼開發」的根基 |
 
 ### 規範
@@ -100,6 +100,7 @@
 
 | 來源筆記 | 欄位 | 目標 |
 |---|---|---|
+| `docs/V3_OVERVIEW.md` | `cites` | `v2_import/docs/NLB_DRIFT_LOCAL_READOUT.md` |
 | `docs/V3_V2_INVENTORY.md` | `cites` | `v2_import/docs/NLB_DRIFT_LOCAL_READOUT.md` |
 
 ## 關係圖（status: active）

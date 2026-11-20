@@ -294,7 +294,13 @@ def reverse_index(infos: list[dict]) -> dict[str, list[str]]:
 
 
 def undoc_public(info: dict) -> int:
-    """Count public functions and methods that have no docstring."""
+    """Count public functions and methods that have no docstring.
+
+    Files under tests/ are not counted: test functions are named for what they
+    check and rarely carry docstrings, so counting them only adds noise.
+    """
+    if info["path"].startswith("tests/"):
+        return 0
     return sum(1 for s in info["symbols"]
                if s["kind"] in ("function", "method")
                and not s["name"].startswith("_")

@@ -2,7 +2,7 @@
 
 # 程式碼地圖
 
-掃描 `src`、`tests`、`tools`、`experiments`；排除 `v2_import/`、`.tmp/`、`data/`。共 16 個 `.py`、101 個類別／函式。
+掃描 `src`、`tests`、`tools`、`experiments`；排除 `v2_import/`、`.tmp/`、`data/`。共 16 個 `.py`、102 個類別／函式。
 
 > 要找某個函式：先看下面的「警告」與「全專案符號索引」，再跳到「檔案明細」。
 
@@ -26,10 +26,7 @@
 
 ### 沒有 docstring 的公開函式（按檔案）
 
-| 檔案 | 數量 |
-|---|---:|
-| `tests/test_build_codemap.py` | 26 |
-| `tests/test_build_note_index.py` | 21 |
+（無）
 
 ### 無法用 `ast` 解析的檔案
 
@@ -63,16 +60,17 @@
 | `test_bom_file_is_parsed_and_warned` | function | `tests/test_build_codemap.py:225` | （無說明） |
 | `test_large_file_warning` | function | `tests/test_build_codemap.py:236` | （無說明） |
 | `test_undocumented_public_function_count` | function | `tests/test_build_codemap.py:247` | （無說明） |
-| `test_excluded_dirs_are_not_scanned` | function | `tests/test_build_codemap.py:255` | （無說明） |
-| `test_output_starts_with_the_generated_at_notice` | function | `tests/test_build_codemap.py:269` | （無說明） |
-| `test_check_passes_when_fresh` | function | `tests/test_build_codemap.py:276` | （無說明） |
-| `test_check_detects_missing_output` | function | `tests/test_build_codemap.py:283` | （無說明） |
-| `test_check_detects_stale_output` | function | `tests/test_build_codemap.py:288` | （無說明） |
-| `test_check_detects_sys_path_insert` | function | `tests/test_build_codemap.py:298` | （無說明） |
-| `test_check_detects_v2_import` | function | `tests/test_build_codemap.py:310` | （無說明） |
-| `test_violations_are_in_the_warnings_section` | function | `tests/test_build_codemap.py:322` | （無說明） |
-| `test_render_is_deterministic` | function | `tests/test_build_codemap.py:333` | （無說明） |
-| `test_written_file_is_byte_identical_across_runs` | function | `tests/test_build_codemap.py:341` | （無說明） |
+| `test_test_files_are_not_counted_as_undocumented` | function | `tests/test_build_codemap.py:255` | （無說明） |
+| `test_excluded_dirs_are_not_scanned` | function | `tests/test_build_codemap.py:263` | （無說明） |
+| `test_output_starts_with_the_generated_at_notice` | function | `tests/test_build_codemap.py:277` | （無說明） |
+| `test_check_passes_when_fresh` | function | `tests/test_build_codemap.py:284` | （無說明） |
+| `test_check_detects_missing_output` | function | `tests/test_build_codemap.py:291` | （無說明） |
+| `test_check_detects_stale_output` | function | `tests/test_build_codemap.py:296` | （無說明） |
+| `test_check_detects_sys_path_insert` | function | `tests/test_build_codemap.py:306` | （無說明） |
+| `test_check_detects_v2_import` | function | `tests/test_build_codemap.py:318` | （無說明） |
+| `test_violations_are_in_the_warnings_section` | function | `tests/test_build_codemap.py:330` | （無說明） |
+| `test_render_is_deterministic` | function | `tests/test_build_codemap.py:341` | （無說明） |
+| `test_written_file_is_byte_identical_across_runs` | function | `tests/test_build_codemap.py:349` | （無說明） |
 | `load` | function | `tests/test_build_note_index.py:11` | Load a module from tools/ by path and register it under its own name. |
 | `write_note` | function | `tests/test_build_note_index.py:44` | Write one note with valid frontmatter. |
 | `write_raw` | function | `tests/test_build_note_index.py:59` | Write a file verbatim. |
@@ -119,10 +117,10 @@
 | `analyse` | function | `tools/build_codemap.py:225` | Read and parse one file's worth of facts: symbols, imports, violations. |
 | `reverse_index` | function | `tools/build_codemap.py:286` | Map each file to the sorted list of files that import it. |
 | `undoc_public` | function | `tools/build_codemap.py:296` | Count public functions and methods that have no docstring. |
-| `_cell` | function | `tools/build_codemap.py:307` | Make a value safe inside a Markdown table cell. |
-| `_none` | function | `tools/build_codemap.py:319` | Render an empty list of findings as （無）. |
-| `render` | function | `tools/build_codemap.py:324` | Render the whole CODEMAP.md document as a string. |
-| `main` | function | `tools/build_codemap.py:432` | Command-line entry point; returns the process exit code. |
+| `_cell` | function | `tools/build_codemap.py:313` | Make a value safe inside a Markdown table cell. |
+| `_none` | function | `tools/build_codemap.py:325` | Render an empty list of findings as （無）. |
+| `render` | function | `tools/build_codemap.py:330` | Render the whole CODEMAP.md document as a string. |
+| `main` | function | `tools/build_codemap.py:438` | Command-line entry point; returns the process exit code. |
 | `collect_notes` | function | `tools/build_note_index.py:45` | Every note that has frontmatter, keyed by repo-relative posix path. |
 | `collect_edges` | function | `tools/build_note_index.py:59` | Sort every wikilink into note-to-note, external, and broken edges. |
 | `build_maps` | function | `tools/build_note_index.py:84` | Upstream (what a note rests on) and downstream (what rests on it). |
@@ -155,10 +153,10 @@
 | `src/bi3/stats/__init__.py` | 1 | 統計與判準：Holm、配對 t、非劣檢定、bootstrap、Pareto。 | 0 |
 | `src/bi3/tasks/__init__.py` | 1 | 布林任務定義與評估：真值表、4×4 乘法器、IWLS 2020。 | 0 |
 | `tests/conftest.py` | 46 | Shared pytest fixtures. | 1 |
-| `tests/test_build_codemap.py` | 348 | Tests for tools/build_codemap.py against a small fake project built in the repo's scratch dir. | 33 |
+| `tests/test_build_codemap.py` | 356 | Tests for tools/build_codemap.py against a small fake project built in the repo's scratch dir. | 34 |
 | `tests/test_build_note_index.py` | 269 | Tests for tools/build_note_index.py against a small fake vault. | 28 |
 | `tests/test_smoke.py` | 28 | Smoke test: bi3 and every subpackage import, and each one is documented. | 3 |
-| `tools/build_codemap.py` | 484 | Build docs/CODEMAP.md: where every function lives, what it does, and who uses it. | 19 |
+| `tools/build_codemap.py` | 490 | Build docs/CODEMAP.md: where every function lives, what it does, and who uses it. | 19 |
 | `tools/build_note_index.py` | 295 | Build docs/NOTE_INDEX.md: the directed note graph, as text an agent can read. | 11 |
 | `tools/lint_notes.py` | 153 | Check note frontmatter against templates/NOTE_RULES.md. | 6 |
 
@@ -258,7 +256,7 @@
 
 ### `tests/test_build_codemap.py`
 
-- 行數：348
+- 行數：356
 - 模組說明：Tests for tools/build_codemap.py against a small fake project built in the repo's scratch dir.
 - import 誰（repo 內）：（無）
 - 被誰 import：（無）
@@ -288,16 +286,17 @@
 | `test_bom_file_is_parsed_and_warned` | function | 225 | (project) | （無說明） |
 | `test_large_file_warning` | function | 236 | (project) | （無說明） |
 | `test_undocumented_public_function_count` | function | 247 | (project) | （無說明） |
-| `test_excluded_dirs_are_not_scanned` | function | 255 | (project) | （無說明） |
-| `test_output_starts_with_the_generated_at_notice` | function | 269 | (project) | （無說明） |
-| `test_check_passes_when_fresh` | function | 276 | (project, capsys) | （無說明） |
-| `test_check_detects_missing_output` | function | 283 | (project, capsys) | （無說明） |
-| `test_check_detects_stale_output` | function | 288 | (project, capsys) | （無說明） |
-| `test_check_detects_sys_path_insert` | function | 298 | (project, capsys) | （無說明） |
-| `test_check_detects_v2_import` | function | 310 | (project, capsys) | （無說明） |
-| `test_violations_are_in_the_warnings_section` | function | 322 | (project) | （無說明） |
-| `test_render_is_deterministic` | function | 333 | (project) | （無說明） |
-| `test_written_file_is_byte_identical_across_runs` | function | 341 | (project) | （無說明） |
+| `test_test_files_are_not_counted_as_undocumented` | function | 255 | (project) | （無說明） |
+| `test_excluded_dirs_are_not_scanned` | function | 263 | (project) | （無說明） |
+| `test_output_starts_with_the_generated_at_notice` | function | 277 | (project) | （無說明） |
+| `test_check_passes_when_fresh` | function | 284 | (project, capsys) | （無說明） |
+| `test_check_detects_missing_output` | function | 291 | (project, capsys) | （無說明） |
+| `test_check_detects_stale_output` | function | 296 | (project, capsys) | （無說明） |
+| `test_check_detects_sys_path_insert` | function | 306 | (project, capsys) | （無說明） |
+| `test_check_detects_v2_import` | function | 318 | (project, capsys) | （無說明） |
+| `test_violations_are_in_the_warnings_section` | function | 330 | (project) | （無說明） |
+| `test_render_is_deterministic` | function | 341 | (project) | （無說明） |
+| `test_written_file_is_byte_identical_across_runs` | function | 349 | (project) | （無說明） |
 
 ### `tests/test_build_note_index.py`
 
@@ -352,7 +351,7 @@
 
 ### `tools/build_codemap.py`
 
-- 行數：484
+- 行數：490
 - 模組說明：Build docs/CODEMAP.md: where every function lives, what it does, and who uses it.
 - import 誰（repo 內）：（無）
 - 被誰 import：（無）
@@ -374,10 +373,10 @@
 | `analyse` | function | 225 | (root, files, index) | Read and parse one file's worth of facts: symbols, imports, violations. |
 | `reverse_index` | function | 286 | (infos) | Map each file to the sorted list of files that import it. |
 | `undoc_public` | function | 296 | (info) | Count public functions and methods that have no docstring. |
-| `_cell` | function | 307 | (text) | Make a value safe inside a Markdown table cell. |
-| `_none` | function | 319 | (items) | Render an empty list of findings as （無）. |
-| `render` | function | 324 | (root, infos=None) | Render the whole CODEMAP.md document as a string. |
-| `main` | function | 432 | (argv=None) | Command-line entry point; returns the process exit code. |
+| `_cell` | function | 313 | (text) | Make a value safe inside a Markdown table cell. |
+| `_none` | function | 325 | (items) | Render an empty list of findings as （無）. |
+| `render` | function | 330 | (root, infos=None) | Render the whole CODEMAP.md document as a string. |
+| `main` | function | 438 | (argv=None) | Command-line entry point; returns the process exit code. |
 
 ### `tools/build_note_index.py`
 

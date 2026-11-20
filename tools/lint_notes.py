@@ -6,7 +6,7 @@ Exit code 1 if any ERROR. Notes without frontmatter are counted, and listed
 with --missing (most existing notes predate the rules).
 
 Skipped: the generated files docs/CODEMAP.md and docs/NOTE_INDEX.md (they carry
-no frontmatter and are rebuilt by tools/), and everything under v2_import/ (a
+no frontmatter and are rebuilt by tools/), CLAUDE.md (a one-line pointer to AGENTS.md), and everything under v2_import/ (a
 frozen copy of v2, not part of this vault's note graph). v2_import/ is still
 searched when resolving [[links]], so a note may point at a v2 reference.
 Standard library only.
@@ -24,7 +24,7 @@ LINK_FIELDS = ("produced_by", "cites")
 ROOT_ALLOWED = {"README.md", "AGENTS.md", "CLAUDE.md"}
 SKIP_DIRS = {"node_modules", "plugins", "vendor", "templates", "__pycache__",
              "_archive", "archive", "v2_import"}
-SKIP_FILES = {"docs/CODEMAP.md", "docs/NOTE_INDEX.md"}
+SKIP_FILES = {"docs/CODEMAP.md", "docs/NOTE_INDEX.md", "CLAUDE.md"}
 WIKILINK = re.compile(r"\[\[([^\]|#]+)(?:[#|][^\]]*)?\]\]")
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 
