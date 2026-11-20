@@ -2,7 +2,7 @@
 
 # 筆記索引
 
-6 份筆記（active 6）、5 條筆記之間的邊、1 個孤立節點、1 條指向 `v2_import/` 的外部參考。
+7 份筆記（active 7）、6 條筆記之間的邊、1 個孤立節點、1 條指向 `v2_import/` 的外部參考。
 
 > 箭頭方向與 `templates/NOTE_RULES.md` 一致：從這份筆記指向它的依據。
 
@@ -24,7 +24,21 @@
 | `docs/V3_OVERVIEW.md` | active | v3 暫定整理：要做什麼？為了解決什麼問題？這個問題成立嗎？成立的依據是什麼？ |
 | `docs/V3_WHY_CONSTRUCTIVE.md` | active | 「建構式生長演算法的搜索領域不在梯度下降／EDA 範圍內」這個主張是否成立？作為 v3「為什麼開發」的根基 |
 
+### 規範
+
+| 筆記 | status | purpose |
+|---|---|---|
+| `AGENTS.md` | active | 給 agent 的入口：v3 是什麼、專案長什麼樣、開工前先讀哪兩份地圖、以及不能違反的硬規則。 |
+
 ## 上下游
+
+### `AGENTS.md`
+
+- type：規範｜status：active
+- 上游（`produced_by`）：（無）
+- 上游（`cites`）：`docs/V3_OVERVIEW.md`
+- 下游（誰 `cites` 它）：（無）
+- 下游（它產生了誰）：（無）
 
 ### `data/README.md`
 
@@ -55,7 +69,7 @@
 - type：證據彙整｜status：active
 - 上游（`produced_by`）：（無）
 - 上游（`cites`）：`docs/V3_INIT_GROWTH_LITREVIEW.md`、`docs/V3_WHY_CONSTRUCTIVE.md`
-- 下游（誰 `cites` 它）：`docs/V3_V2_INVENTORY.md`
+- 下游（誰 `cites` 它）：`AGENTS.md`、`docs/V3_V2_INVENTORY.md`
 - 下游（它產生了誰）：（無）
 
 ### `docs/V3_V2_INVENTORY.md`
@@ -92,15 +106,17 @@
 
 ```mermaid
 graph LR
-    n0["data/README"]
-    n1["NOTEBOOK"]
-    n2["V3_INIT_GROWTH_LITREVIEW"]
-    n3["V3_OVERVIEW"]
-    n4["V3_V2_INVENTORY"]
-    n5["V3_WHY_CONSTRUCTIVE"]
-    n2 --> n5
-    n3 --> n2
-    n3 --> n5
-    n4 --> n1
+    n0["AGENTS"]
+    n1["data/README"]
+    n2["NOTEBOOK"]
+    n3["V3_INIT_GROWTH_LITREVIEW"]
+    n4["V3_OVERVIEW"]
+    n5["V3_V2_INVENTORY"]
+    n6["V3_WHY_CONSTRUCTIVE"]
+    n0 --> n4
+    n3 --> n6
     n4 --> n3
+    n4 --> n6
+    n5 --> n2
+    n5 --> n4
 ```
