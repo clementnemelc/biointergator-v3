@@ -7,7 +7,7 @@ summary: |
 status: active
 date: 2026-11-21
 produced_by: []
-cites: []
+cites: ["[[V3_V2_INVENTORY]]"]
 ---
 
 # data/ 目錄說明

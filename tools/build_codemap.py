@@ -305,8 +305,15 @@ def undoc_public(info: dict) -> int:
 # rendering
 # --------------------------------------------------------------------------- #
 def _cell(text: str) -> str:
-    """Make a value safe inside a Markdown table cell."""
-    return str(text).replace("|", "\\|").replace("\n", " ")
+    """Make a value safe inside a Markdown table cell.
+
+    Docstrings sometimes quote a wikilink as an example; emitted verbatim, the
+    map would then contain live [[links]] and Obsidian would draw phantom edges
+    from it (and create a stub note when one is clicked). Escaping the doubled
+    brackets keeps the text readable without making a link.
+    """
+    safe = str(text).replace("|", "\\|").replace("\n", " ")
+    return safe.replace("[[", "\\[\\[").replace("]]", "\\]\\]")
 
 
 def _none(items: list[str]) -> list[str]:

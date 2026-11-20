@@ -2,7 +2,7 @@
 
 # 筆記索引
 
-7 份筆記（active 7）、6 條筆記之間的邊、1 個孤立節點、1 條指向 `v2_import/` 的外部參考。
+7 份筆記（active 7）、7 條筆記之間的邊、0 個孤立節點、1 條指向 `v2_import/` 的外部參考。
 
 > 箭頭方向與 `templates/NOTE_RULES.md` 一致：從這份筆記指向它的依據。
 
@@ -44,7 +44,7 @@
 
 - type：索引｜status：active
 - 上游（`produced_by`）：（無）
-- 上游（`cites`）：（無）
+- 上游（`cites`）：`docs/V3_V2_INVENTORY.md`
 - 下游（誰 `cites` 它）：（無）
 - 下游（它產生了誰）：（無）
 
@@ -77,7 +77,7 @@
 - type：索引｜status：active
 - 上游（`produced_by`）：（無）
 - 上游（`cites`）：`docs/NOTEBOOK.md`、`docs/V3_OVERVIEW.md`
-- 下游（誰 `cites` 它）：（無）
+- 下游（誰 `cites` 它）：`data/DATA_README.md`
 - 下游（它產生了誰）：（無）
 
 ### `docs/V3_WHY_CONSTRUCTIVE.md`
@@ -92,7 +92,7 @@
 
 沒有任何連入或連出的筆記：
 
-- `data/DATA_README.md`（索引，active）
+（無）
 
 ## 外部參考（v2_import）
 
@@ -114,6 +114,7 @@ graph LR
     n5["V3_V2_INVENTORY"]
     n6["V3_WHY_CONSTRUCTIVE"]
     n0 --> n4
+    n1 --> n5
     n3 --> n6
     n4 --> n3
     n4 --> n6

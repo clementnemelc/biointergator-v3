@@ -57,14 +57,14 @@ def parse_frontmatter(text: str):
 
 
 class Resolver:
-    """Resolve [[target]] the way Obsidian does: by path suffix, else by file name."""
+    """Resolve a wikilink the way Obsidian does: by path suffix, else by file name."""
 
     def __init__(self, root: Path):
         self.files = [p.relative_to(root).as_posix() for p in root.rglob("*")
                       if p.is_file() and not p.relative_to(root).parts[0].startswith(".")]
 
     def find(self, target: str):
-        """Return the file paths this [[target]] may mean (empty if broken).
+        """Return the file paths this wikilink may mean (empty if broken).
 
         v2_import/ is searched too, but it is a frozen reference copy: when a
         name matches both a real note and a v2 copy, the real note wins.

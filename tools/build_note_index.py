@@ -57,7 +57,7 @@ def collect_notes(root: Path) -> dict[str, dict]:
 
 
 def collect_edges(notes: dict[str, dict], resolver: Resolver):
-    """Sort every [[link]] into note-to-note, external, and broken edges."""
+    """Sort every wikilink into note-to-note, external, and broken edges."""
     internal, external_v2, external_other, broken = [], [], [], []
     for name in sorted(notes):
         fields = notes[name]["fields"]

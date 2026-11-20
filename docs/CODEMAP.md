@@ -120,11 +120,11 @@
 | `reverse_index` | function | `tools/build_codemap.py:286` | Map each file to the sorted list of files that import it. |
 | `undoc_public` | function | `tools/build_codemap.py:296` | Count public functions and methods that have no docstring. |
 | `_cell` | function | `tools/build_codemap.py:307` | Make a value safe inside a Markdown table cell. |
-| `_none` | function | `tools/build_codemap.py:312` | Render an empty list of findings as （無）. |
-| `render` | function | `tools/build_codemap.py:317` | Render the whole CODEMAP.md document as a string. |
-| `main` | function | `tools/build_codemap.py:425` | Command-line entry point; returns the process exit code. |
+| `_none` | function | `tools/build_codemap.py:319` | Render an empty list of findings as （無）. |
+| `render` | function | `tools/build_codemap.py:324` | Render the whole CODEMAP.md document as a string. |
+| `main` | function | `tools/build_codemap.py:432` | Command-line entry point; returns the process exit code. |
 | `collect_notes` | function | `tools/build_note_index.py:45` | Every note that has frontmatter, keyed by repo-relative posix path. |
-| `collect_edges` | function | `tools/build_note_index.py:59` | Sort every [[link]] into note-to-note, external, and broken edges. |
+| `collect_edges` | function | `tools/build_note_index.py:59` | Sort every wikilink into note-to-note, external, and broken edges. |
 | `build_maps` | function | `tools/build_note_index.py:84` | Upstream (what a note rests on) and downstream (what rests on it). |
 | `isolated_nodes` | function | `tools/build_note_index.py:98` | Notes with no edge at all: nothing links to them and they link nowhere. |
 | `_type_of` | function | `tools/build_note_index.py:117` | （無說明） |
@@ -136,9 +136,9 @@
 | `main` | function | `tools/build_note_index.py:262` | Command-line entry point; returns the process exit code. |
 | `skipped` | function | `tools/lint_notes.py:32` | True if this note is hidden, inside SKIP_DIRS, or a generated file. |
 | `parse_frontmatter` | function | `tools/lint_notes.py:38` | Return (fields, body) or (None, text). Handles key: value, [..] lists, \| blocks. |
-| `Resolver` | class | `tools/lint_notes.py:59` | Resolve [[target]] the way Obsidian does: by path suffix, else by file name. |
+| `Resolver` | class | `tools/lint_notes.py:59` | Resolve a wikilink the way Obsidian does: by path suffix, else by file name. |
 | `__init__` | method | `tools/lint_notes.py:62` | （無說明） |
-| `find` | method | `tools/lint_notes.py:66` | Return the file paths this [[target]] may mean (empty if broken). |
+| `find` | method | `tools/lint_notes.py:66` | Return the file paths this wikilink may mean (empty if broken). |
 | `main` | function | `tools/lint_notes.py:89` | Lint the vault; returns the process exit code (1 if any ERROR). |
 
 ## 總覽
@@ -158,7 +158,7 @@
 | `tests/test_build_codemap.py` | 348 | Tests for tools/build_codemap.py against a small fake project built in the repo's scratch dir. | 33 |
 | `tests/test_build_note_index.py` | 269 | Tests for tools/build_note_index.py against a small fake vault. | 28 |
 | `tests/test_smoke.py` | 28 | Smoke test: bi3 and every subpackage import, and each one is documented. | 3 |
-| `tools/build_codemap.py` | 477 | Build docs/CODEMAP.md: where every function lives, what it does, and who uses it. | 19 |
+| `tools/build_codemap.py` | 484 | Build docs/CODEMAP.md: where every function lives, what it does, and who uses it. | 19 |
 | `tools/build_note_index.py` | 295 | Build docs/NOTE_INDEX.md: the directed note graph, as text an agent can read. | 11 |
 | `tools/lint_notes.py` | 153 | Check note frontmatter against templates/NOTE_RULES.md. | 6 |
 
@@ -352,7 +352,7 @@
 
 ### `tools/build_codemap.py`
 
-- 行數：477
+- 行數：484
 - 模組說明：Build docs/CODEMAP.md: where every function lives, what it does, and who uses it.
 - import 誰（repo 內）：（無）
 - 被誰 import：（無）
@@ -375,9 +375,9 @@
 | `reverse_index` | function | 286 | (infos) | Map each file to the sorted list of files that import it. |
 | `undoc_public` | function | 296 | (info) | Count public functions and methods that have no docstring. |
 | `_cell` | function | 307 | (text) | Make a value safe inside a Markdown table cell. |
-| `_none` | function | 312 | (items) | Render an empty list of findings as （無）. |
-| `render` | function | 317 | (root, infos=None) | Render the whole CODEMAP.md document as a string. |
-| `main` | function | 425 | (argv=None) | Command-line entry point; returns the process exit code. |
+| `_none` | function | 319 | (items) | Render an empty list of findings as （無）. |
+| `render` | function | 324 | (root, infos=None) | Render the whole CODEMAP.md document as a string. |
+| `main` | function | 432 | (argv=None) | Command-line entry point; returns the process exit code. |
 
 ### `tools/build_note_index.py`
 
@@ -389,7 +389,7 @@
 | 符號 | 種類 | 行 | 簽名 | 說明 |
 |---|---|---:|---|---|
 | `collect_notes` | function | 45 | (root) | Every note that has frontmatter, keyed by repo-relative posix path. |
-| `collect_edges` | function | 59 | (notes, resolver) | Sort every [[link]] into note-to-note, external, and broken edges. |
+| `collect_edges` | function | 59 | (notes, resolver) | Sort every wikilink into note-to-note, external, and broken edges. |
 | `build_maps` | function | 84 | (notes, internal) | Upstream (what a note rests on) and downstream (what rests on it). |
 | `isolated_nodes` | function | 98 | (notes, internal, external=()) | Notes with no edge at all: nothing links to them and they link nowhere. |
 | `_type_of` | function | 117 | (note) | （無說明） |
@@ -411,7 +411,7 @@
 |---|---|---:|---|---|
 | `skipped` | function | 32 | (rel) | True if this note is hidden, inside SKIP_DIRS, or a generated file. |
 | `parse_frontmatter` | function | 38 | (text) | Return (fields, body) or (None, text). Handles key: value, [..] lists, \| blocks. |
-| `Resolver` | class | 59 |  | Resolve [[target]] the way Obsidian does: by path suffix, else by file name. |
+| `Resolver` | class | 59 |  | Resolve a wikilink the way Obsidian does: by path suffix, else by file name. |
 | 　└ `__init__` | method | 62 | (self, root) | （無說明） |
-| 　└ `find` | method | 66 | (self, target) | Return the file paths this [[target]] may mean (empty if broken). |
+| 　└ `find` | method | 66 | (self, target) | Return the file paths this wikilink may mean (empty if broken). |
 | `main` | function | 89 | (argv) | Lint the vault; returns the process exit code (1 if any ERROR). |
