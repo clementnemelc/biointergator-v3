@@ -4,6 +4,11 @@ Usage:  python tools/lint_notes.py [--missing] [root]
 
 Exit code 1 if any ERROR. Notes without frontmatter are counted, and listed
 with --missing (most existing notes predate the rules).
+
+Skipped: the generated files docs/CODEMAP.md and docs/NOTE_INDEX.md (they carry
+no frontmatter and are rebuilt by tools/), and everything under v2_import/ (a
+frozen copy of v2, not part of this vault's note graph). v2_import/ is still
+searched when resolving [[links]], so a note may point at a v2 reference.
 Standard library only.
 """
 from __future__ import annotations
@@ -18,13 +23,16 @@ STATUSES = {"active", "history", "superseded"}
 LINK_FIELDS = ("produced_by", "cites")
 ROOT_ALLOWED = {"README.md", "AGENTS.md", "CLAUDE.md"}
 SKIP_DIRS = {"node_modules", "plugins", "vendor", "templates", "__pycache__",
-             "_archive", "archive"}
+             "_archive", "archive", "v2_import"}
+SKIP_FILES = {"docs/CODEMAP.md", "docs/NOTE_INDEX.md"}
 WIKILINK = re.compile(r"\[\[([^\]|#]+)(?:[#|][^\]]*)?\]\]")
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 
 
 def skipped(rel: Path) -> bool:
-    return any(p.startswith(".") or p in SKIP_DIRS for p in rel.parts[:-1])
+    """True if this note is hidden, inside SKIP_DIRS, or a generated file."""
+    return (any(p.startswith(".") or p in SKIP_DIRS for p in rel.parts[:-1])
+            or rel.as_posix() in SKIP_FILES)
 
 
 def parse_frontmatter(text: str):
@@ -56,6 +64,11 @@ class Resolver:
                       if p.is_file() and not p.relative_to(root).parts[0].startswith(".")]
 
     def find(self, target: str):
+        """Return the file paths this [[target]] may mean (empty if broken).
+
+        v2_import/ is searched too, but it is a frozen reference copy: when a
+        name matches both a real note and a v2 copy, the real note wins.
+        """
         t = target.strip().replace("\\", "/")
         cands = [t] if Path(t).suffix else [t + ".md", t]
         hits = []
@@ -66,10 +79,15 @@ class Resolver:
                 hits = [f for f in self.files if f.rsplit("/", 1)[-1] == c]
             if hits:
                 break
+        if len(hits) > 1:
+            live = [h for h in hits if not h.startswith("v2_import/")]
+            if live:
+                return live
         return hits
 
 
 def main(argv: list[str]) -> int:
+    """Lint the vault; returns the process exit code (1 if any ERROR)."""
     show_missing = "--missing" in argv
     args = [a for a in argv if not a.startswith("--")]
     root = Path(args[0] if args else Path(__file__).resolve().parents[1]).resolve()

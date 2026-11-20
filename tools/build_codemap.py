@@ -446,30 +446,30 @@ def main(argv: list[str] | None = None) -> int:
         out_path.parent.mkdir(parents=True, exist_ok=True)
         with open(out_path, "w", encoding="utf-8", newline="\n") as f:
             f.write(content)
-        print(f"寫出 {out_path}（{len(content.splitlines())} 行、{len(infos)} 個檔案）")
+        print(f"[written] {out_path}（{len(content.splitlines())} 行、{len(infos)} 個檔案）")
         if violations:
-            print("警告：以下違反硬規則，--check 會失敗：")
+            print("[violation] 以下違反硬規則，--check 會失敗：")
             for v in violations:
                 print(f"  - {v}")
         return 0
 
     failed = False
     if not out_path.exists():
-        print(f"CODEMAP.md 不存在：{out_path}；請執行 python tools/build_codemap.py")
+        print(f"[missing] CODEMAP.md 不存在：{out_path}；請執行 python tools/build_codemap.py")
         failed = True
     else:
         current = out_path.read_text(encoding="utf-8")
         if current != content:
-            print(f"CODEMAP.md 已過期：{out_path}；請執行 python tools/build_codemap.py")
+            print(f"[stale] CODEMAP.md 已過期：{out_path}；請執行 python tools/build_codemap.py")
             failed = True
     if violations:
-        print("違反硬規則：")
+        print("[violation] 違反硬規則：")
         for v in violations:
             print(f"  - {v}")
         failed = True
 
     if not failed:
-        print("CODEMAP.md 是最新的，且沒有 sys.path.insert／import v2_import。")
+        print("[ok] CODEMAP.md 是最新的，且沒有 sys.path.insert／import v2_import。")
     return 1 if failed else 0
 
 

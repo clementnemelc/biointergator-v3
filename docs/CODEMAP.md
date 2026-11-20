@@ -2,7 +2,7 @@
 
 # 程式碼地圖
 
-掃描 `src`、`tests`、`tools`、`experiments`；排除 `v2_import/`、`.tmp/`、`data/`。共 14 個 `.py`、62 個類別／函式。
+掃描 `src`、`tests`、`tools`、`experiments`；排除 `v2_import/`、`.tmp/`、`data/`。共 16 個 `.py`、101 個類別／函式。
 
 > 要找某個函式：先看下面的「警告」與「全專案符號索引」，再跳到「檔案明細」。
 
@@ -29,7 +29,7 @@
 | 檔案 | 數量 |
 |---|---:|
 | `tests/test_build_codemap.py` | 26 |
-| `tools/lint_notes.py` | 3 |
+| `tests/test_build_note_index.py` | 21 |
 
 ### 無法用 `ast` 解析的檔案
 
@@ -73,6 +73,34 @@
 | `test_violations_are_in_the_warnings_section` | function | `tests/test_build_codemap.py:322` | （無說明） |
 | `test_render_is_deterministic` | function | `tests/test_build_codemap.py:333` | （無說明） |
 | `test_written_file_is_byte_identical_across_runs` | function | `tests/test_build_codemap.py:341` | （無說明） |
+| `load` | function | `tests/test_build_note_index.py:11` | Load a module from tools/ by path and register it under its own name. |
+| `write_note` | function | `tests/test_build_note_index.py:44` | Write one note with valid frontmatter. |
+| `write_raw` | function | `tests/test_build_note_index.py:59` | Write a file verbatim. |
+| `make_vault` | function | `tests/test_build_note_index.py:67` | a cites b, b cites c, d is produced by c, old is superseded, v2ref points into v2_import. |
+| `parts` | function | `tests/test_build_note_index.py:82` | Collect notes and edges from the fake vault. |
+| `run` | function | `tests/test_build_note_index.py:89` | Call the tool's main() with --root. |
+| `project` | function | `tests/test_build_note_index.py:95` | The fake vault. |
+| `test_notes_exclude_v2_import_and_generated_files` | function | `tests/test_build_note_index.py:103` | （無說明） |
+| `test_file_without_frontmatter_is_not_a_node` | function | `tests/test_build_note_index.py:110` | （無說明） |
+| `test_upstream_cites` | function | `tests/test_build_note_index.py:118` | （無說明） |
+| `test_downstream_who_cites_it` | function | `tests/test_build_note_index.py:126` | （無說明） |
+| `test_downstream_produced_by_is_reversed` | function | `tests/test_build_note_index.py:133` | （無說明） |
+| `test_isolated_nodes` | function | `tests/test_build_note_index.py:140` | （無說明） |
+| `test_note_linking_into_v2_import_is_not_isolated` | function | `tests/test_build_note_index.py:146` | （無說明） |
+| `test_edge_into_v2_import_is_listed_as_external_reference` | function | `tests/test_build_note_index.py:155` | （無說明） |
+| `test_external_reference_section_in_the_rendered_file` | function | `tests/test_build_note_index.py:163` | （無說明） |
+| `test_ordinary_non_note_target_is_reported_separately` | function | `tests/test_build_note_index.py:172` | （無說明） |
+| `test_broken_link_is_reported` | function | `tests/test_build_note_index.py:180` | （無說明） |
+| `test_ambiguous_name_prefers_the_real_note_over_the_v2_copy` | function | `tests/test_build_note_index.py:189` | （無說明） |
+| `test_grouped_by_type_in_canonical_order` | function | `tests/test_build_note_index.py:201` | （無說明） |
+| `test_mermaid_contains_active_notes_and_their_edges` | function | `tests/test_build_note_index.py:207` | （無說明） |
+| `test_mermaid_is_omitted_above_sixty_active_nodes` | function | `tests/test_build_note_index.py:217` | （無說明） |
+| `test_header_line_and_no_frontmatter` | function | `tests/test_build_note_index.py:226` | （無說明） |
+| `test_check_passes_when_fresh` | function | `tests/test_build_note_index.py:236` | （無說明） |
+| `test_check_detects_missing_output` | function | `tests/test_build_note_index.py:243` | （無說明） |
+| `test_check_detects_stale_output` | function | `tests/test_build_note_index.py:250` | （無說明） |
+| `test_render_is_deterministic` | function | `tests/test_build_note_index.py:258` | （無說明） |
+| `test_written_file_is_byte_identical_across_runs` | function | `tests/test_build_note_index.py:262` | （無說明） |
 | `test_import_bi3` | function | `tests/test_smoke.py:11` | The package itself imports. |
 | `test_import_subpackage` | function | `tests/test_smoke.py:18` | Every subpackage imports and carries a docstring. |
 | `test_expected_subpackages_exist` | function | `tests/test_smoke.py:24` | bi3.__all__ lists exactly the intended subpackages. |
@@ -95,12 +123,23 @@
 | `_none` | function | `tools/build_codemap.py:312` | Render an empty list of findings as （無）. |
 | `render` | function | `tools/build_codemap.py:317` | Render the whole CODEMAP.md document as a string. |
 | `main` | function | `tools/build_codemap.py:425` | Command-line entry point; returns the process exit code. |
-| `skipped` | function | `tools/lint_notes.py:26` | （無說明） |
-| `parse_frontmatter` | function | `tools/lint_notes.py:30` | Return (fields, body) or (None, text). Handles key: value, [..] lists, \| blocks. |
-| `Resolver` | class | `tools/lint_notes.py:51` | Resolve [[target]] the way Obsidian does: by path suffix, else by file name. |
-| `__init__` | method | `tools/lint_notes.py:54` | （無說明） |
-| `find` | method | `tools/lint_notes.py:58` | （無說明） |
-| `main` | function | `tools/lint_notes.py:72` | （無說明） |
+| `collect_notes` | function | `tools/build_note_index.py:45` | Every note that has frontmatter, keyed by repo-relative posix path. |
+| `collect_edges` | function | `tools/build_note_index.py:59` | Sort every [[link]] into note-to-note, external, and broken edges. |
+| `build_maps` | function | `tools/build_note_index.py:84` | Upstream (what a note rests on) and downstream (what rests on it). |
+| `isolated_nodes` | function | `tools/build_note_index.py:98` | Notes with no edge at all: nothing links to them and they link nowhere. |
+| `_type_of` | function | `tools/build_note_index.py:117` | （無說明） |
+| `_cell` | function | `tools/build_note_index.py:122` | Make a value safe inside a Markdown table cell. |
+| `_links` | function | `tools/build_note_index.py:127` | （無說明） |
+| `_label_map` | function | `tools/build_note_index.py:131` | A short, unique label per note: the file stem, or its path if ambiguous. |
+| `mermaid` | function | `tools/build_note_index.py:145` | A Mermaid flow chart of the active notes, or a note saying why not. |
+| `render` | function | `tools/build_note_index.py:164` | Render the whole NOTE_INDEX.md document as a string. |
+| `main` | function | `tools/build_note_index.py:262` | Command-line entry point; returns the process exit code. |
+| `skipped` | function | `tools/lint_notes.py:32` | True if this note is hidden, inside SKIP_DIRS, or a generated file. |
+| `parse_frontmatter` | function | `tools/lint_notes.py:38` | Return (fields, body) or (None, text). Handles key: value, [..] lists, \| blocks. |
+| `Resolver` | class | `tools/lint_notes.py:59` | Resolve [[target]] the way Obsidian does: by path suffix, else by file name. |
+| `__init__` | method | `tools/lint_notes.py:62` | （無說明） |
+| `find` | method | `tools/lint_notes.py:66` | Return the file paths this [[target]] may mean (empty if broken). |
+| `main` | function | `tools/lint_notes.py:89` | Lint the vault; returns the process exit code (1 if any ERROR). |
 
 ## 總覽
 
@@ -117,9 +156,11 @@
 | `src/bi3/tasks/__init__.py` | 1 | 布林任務定義與評估：真值表、4×4 乘法器、IWLS 2020。 | 0 |
 | `tests/conftest.py` | 46 | Shared pytest fixtures. | 1 |
 | `tests/test_build_codemap.py` | 348 | Tests for tools/build_codemap.py against a small fake project built in the repo's scratch dir. | 33 |
+| `tests/test_build_note_index.py` | 269 | Tests for tools/build_note_index.py against a small fake vault. | 28 |
 | `tests/test_smoke.py` | 28 | Smoke test: bi3 and every subpackage import, and each one is documented. | 3 |
 | `tools/build_codemap.py` | 477 | Build docs/CODEMAP.md: where every function lives, what it does, and who uses it. | 19 |
-| `tools/lint_notes.py` | 135 | Check note frontmatter against templates/NOTE_RULES.md. | 6 |
+| `tools/build_note_index.py` | 295 | Build docs/NOTE_INDEX.md: the directed note graph, as text an agent can read. | 11 |
+| `tools/lint_notes.py` | 153 | Check note frontmatter against templates/NOTE_RULES.md. | 6 |
 
 ## 檔案明細
 
@@ -258,6 +299,44 @@
 | `test_render_is_deterministic` | function | 333 | (project) | （無說明） |
 | `test_written_file_is_byte_identical_across_runs` | function | 341 | (project) | （無說明） |
 
+### `tests/test_build_note_index.py`
+
+- 行數：269
+- 模組說明：Tests for tools/build_note_index.py against a small fake vault.
+- import 誰（repo 內）：（無）
+- 被誰 import：（無）
+
+| 符號 | 種類 | 行 | 簽名 | 說明 |
+|---|---|---:|---|---|
+| `load` | function | 11 | (name, path) | Load a module from tools/ by path and register it under its own name. |
+| `write_note` | function | 44 | (root, rel, type='證據彙整', status='active', purpose='為什麼存在？', summary='結論。', cites=(), produced_by=()) | Write one note with valid frontmatter. |
+| `write_raw` | function | 59 | (root, rel, text) | Write a file verbatim. |
+| `make_vault` | function | 67 | (root) | a cites b, b cites c, d is produced by c, old is superseded, v2ref points into v2_import. |
+| `parts` | function | 82 | (root) | Collect notes and edges from the fake vault. |
+| `run` | function | 89 | (root, *extra) | Call the tool's main() with --root. |
+| `project` | function | 95 | (workdir) | The fake vault. |
+| `test_notes_exclude_v2_import_and_generated_files` | function | 103 | (project) | （無說明） |
+| `test_file_without_frontmatter_is_not_a_node` | function | 110 | (project) | （無說明） |
+| `test_upstream_cites` | function | 118 | (project) | （無說明） |
+| `test_downstream_who_cites_it` | function | 126 | (project) | （無說明） |
+| `test_downstream_produced_by_is_reversed` | function | 133 | (project) | （無說明） |
+| `test_isolated_nodes` | function | 140 | (project) | （無說明） |
+| `test_note_linking_into_v2_import_is_not_isolated` | function | 146 | (project) | （無說明） |
+| `test_edge_into_v2_import_is_listed_as_external_reference` | function | 155 | (project) | （無說明） |
+| `test_external_reference_section_in_the_rendered_file` | function | 163 | (project) | （無說明） |
+| `test_ordinary_non_note_target_is_reported_separately` | function | 172 | (project) | （無說明） |
+| `test_broken_link_is_reported` | function | 180 | (project) | （無說明） |
+| `test_ambiguous_name_prefers_the_real_note_over_the_v2_copy` | function | 189 | (project) | （無說明） |
+| `test_grouped_by_type_in_canonical_order` | function | 201 | (project) | （無說明） |
+| `test_mermaid_contains_active_notes_and_their_edges` | function | 207 | (project) | （無說明） |
+| `test_mermaid_is_omitted_above_sixty_active_nodes` | function | 217 | (workdir) | （無說明） |
+| `test_header_line_and_no_frontmatter` | function | 226 | (project) | （無說明） |
+| `test_check_passes_when_fresh` | function | 236 | (project, capsys) | （無說明） |
+| `test_check_detects_missing_output` | function | 243 | (workdir, capsys) | （無說明） |
+| `test_check_detects_stale_output` | function | 250 | (project, capsys) | （無說明） |
+| `test_render_is_deterministic` | function | 258 | (project) | （無說明） |
+| `test_written_file_is_byte_identical_across_runs` | function | 262 | (project) | （無說明） |
+
 ### `tests/test_smoke.py`
 
 - 行數：28
@@ -300,18 +379,39 @@
 | `render` | function | 317 | (root, infos=None) | Render the whole CODEMAP.md document as a string. |
 | `main` | function | 425 | (argv=None) | Command-line entry point; returns the process exit code. |
 
-### `tools/lint_notes.py`
+### `tools/build_note_index.py`
 
-- 行數：135
-- 模組說明：Check note frontmatter against templates/NOTE_RULES.md.
-- import 誰（repo 內）：（無）
+- 行數：295
+- 模組說明：Build docs/NOTE_INDEX.md: the directed note graph, as text an agent can read.
+- import 誰（repo 內）：`tools/lint_notes.py`
 - 被誰 import：（無）
 
 | 符號 | 種類 | 行 | 簽名 | 說明 |
 |---|---|---:|---|---|
-| `skipped` | function | 26 | (rel) | （無說明） |
-| `parse_frontmatter` | function | 30 | (text) | Return (fields, body) or (None, text). Handles key: value, [..] lists, \| blocks. |
-| `Resolver` | class | 51 |  | Resolve [[target]] the way Obsidian does: by path suffix, else by file name. |
-| 　└ `__init__` | method | 54 | (self, root) | （無說明） |
-| 　└ `find` | method | 58 | (self, target) | （無說明） |
-| `main` | function | 72 | (argv) | （無說明） |
+| `collect_notes` | function | 45 | (root) | Every note that has frontmatter, keyed by repo-relative posix path. |
+| `collect_edges` | function | 59 | (notes, resolver) | Sort every [[link]] into note-to-note, external, and broken edges. |
+| `build_maps` | function | 84 | (notes, internal) | Upstream (what a note rests on) and downstream (what rests on it). |
+| `isolated_nodes` | function | 98 | (notes, internal, external=()) | Notes with no edge at all: nothing links to them and they link nowhere. |
+| `_type_of` | function | 117 | (note) | （無說明） |
+| `_cell` | function | 122 | (text) | Make a value safe inside a Markdown table cell. |
+| `_links` | function | 127 | (paths) | （無說明） |
+| `_label_map` | function | 131 | (notes, names) | A short, unique label per note: the file stem, or its path if ambiguous. |
+| `mermaid` | function | 145 | (notes, internal) | A Mermaid flow chart of the active notes, or a note saying why not. |
+| `render` | function | 164 | (root) | Render the whole NOTE_INDEX.md document as a string. |
+| `main` | function | 262 | (argv=None) | Command-line entry point; returns the process exit code. |
+
+### `tools/lint_notes.py`
+
+- 行數：153
+- 模組說明：Check note frontmatter against templates/NOTE_RULES.md.
+- import 誰（repo 內）：（無）
+- 被誰 import：`tools/build_note_index.py`
+
+| 符號 | 種類 | 行 | 簽名 | 說明 |
+|---|---|---:|---|---|
+| `skipped` | function | 32 | (rel) | True if this note is hidden, inside SKIP_DIRS, or a generated file. |
+| `parse_frontmatter` | function | 38 | (text) | Return (fields, body) or (None, text). Handles key: value, [..] lists, \| blocks. |
+| `Resolver` | class | 59 |  | Resolve [[target]] the way Obsidian does: by path suffix, else by file name. |
+| 　└ `__init__` | method | 62 | (self, root) | （無說明） |
+| 　└ `find` | method | 66 | (self, target) | Return the file paths this [[target]] may mean (empty if broken). |
+| `main` | function | 89 | (argv) | Lint the vault; returns the process exit code (1 if any ERROR). |

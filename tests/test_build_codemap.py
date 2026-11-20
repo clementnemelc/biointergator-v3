@@ -277,12 +277,12 @@ def test_check_passes_when_fresh(project, capsys):
     assert run(project) == 0
     capsys.readouterr()
     assert run(project, "--check") == 0
-    assert "過期" not in capsys.readouterr().out
+    assert "[ok]" in capsys.readouterr().out
 
 
 def test_check_detects_missing_output(project, capsys):
     assert run(project, "--check") == 1
-    assert "不存在" in capsys.readouterr().out
+    assert "[missing]" in capsys.readouterr().out
 
 
 def test_check_detects_stale_output(project, capsys):
@@ -292,7 +292,7 @@ def test_check_detects_stale_output(project, capsys):
         f.write("\n\ndef added_later():\n    \"\"\"New.\"\"\"\n")
     capsys.readouterr()
     assert run(project, "--check") == 1
-    assert "已過期" in capsys.readouterr().out
+    assert "[stale]" in capsys.readouterr().out
 
 
 def test_check_detects_sys_path_insert(project, capsys):

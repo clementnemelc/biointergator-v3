@@ -8,9 +8,15 @@ pytest-cache-files-*/
 # --- 工具暫存（一次性任務單、腳本、產物）---
 .tmp/
 
-# --- Obsidian（vault 設定保留；工作區狀態與外掛 bundle 不進 git）---
-.obsidian/workspace.json
-.obsidian/plugins/
+# --- Obsidian：只追蹤關係圖會用到的三份設定（其餘是本機狀態與外掛 bundle）---
+.obsidian/*
+!.obsidian/graph.json
+!.obsidian/community-plugins.json
+!.obsidian/plugins/
+.obsidian/plugins/*
+!.obsidian/plugins/extended-graph/
+.obsidian/plugins/extended-graph/*
+!.obsidian/plugins/extended-graph/data.json
 
 # --- 大型資料：raw 資料不入 git（來源、大小、SHA-256 見 data/README.md）---
 data/raw/
