@@ -14,7 +14,27 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# 依賴分組：安裝用 pip install -e .[組名]，可合併，例如 .[dev,bench]。
+# 新增依賴一律寫進這裡（見 AGENTS.md「硬規則」），不要只在終端機 pip install。
+# 非 pip 的軟體（Docker、WSL+ABC、Vivado）不在這裡，記在 AGENTS.md。
 dev = ["pytest"]
+# 第一階段：model/、cost/、重現 Hueber 表、B1 先導（NeuroBench 猴子運動預測、MC_Maze）
+bench = [
+    "neurobench",
+    "torch",
+    "snntorch",
+    "pynwb",
+    "scikit-learn",
+]
+# 第二階段：B2 少量資料重新校準（FALCON；資料從 DANDI 下載）
+falcon = [
+    "falcon-challenge",
+    "dandi",
+]
+# 第三階段：FPGA 量化感知訓練（LogicNets 綁舊版，另開環境，不放這裡）
+fpga = [
+    "brevitas",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]

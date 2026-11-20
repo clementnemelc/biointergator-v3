@@ -49,6 +49,7 @@ v3 是**邊緣閉環 BCI 運動解碼的成本比較研究**，第一個硬體�
 - 不准 import `v2_import/`；不准 `sys.path.insert`。需要的函式重寫到 `src/bi3/` 並附測試。
 - 檔案一律 **UTF-8、無 BOM、LF**；寫檔用 Python（`open(..., 'w', encoding='utf-8', newline='\n')`），不要用 PowerShell 的 `Set-Content`／`Out-File`。
 - 建立 `.md` 前先讀 `templates/NOTE_RULES.md`；任務單放 `.tmp/tasks/`，不寫 frontmatter，用完刪除。
+- **新增依賴一律寫進 `pyproject.toml` 的分組**（`dev`／`bench`／`falcon`／`fpga`），不要只在終端機 `pip install`；安裝用 `pip install -e .[dev,bench]`。需要新分組或非 pip 軟體（Docker、WSL+ABC、Vivado）時，先在回報裡說明用途再加。pip 安裝失敗時不要硬修，回報後改用 Python 3.12 的獨立虛擬環境。
 - 測試用 `workdir` fixture，**不要用 `tmp_path`／`tempfile.mkdtemp`**：Python 3.13 起 `0o700` 資料夾在 Windows 繼承不到 ACL，這個 sandbox 下寫不進去（見 `tests/conftest.py`）。
 
 ## 改完之後
