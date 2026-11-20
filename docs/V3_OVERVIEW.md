@@ -7,6 +7,7 @@ summary: |
 cites: ["[[V3_WHY_CONSTRUCTIVE]]", "[[V3_INIT_GROWTH_LITREVIEW]]"]
 status: active
 date: 2026-11-20
+todo: NLB_DRIFT_LOCAL_READOUT 改寫成 v3 協議後，cites 改指新版本
 ---
 
 # BioIntegrator v3：暫定整理
