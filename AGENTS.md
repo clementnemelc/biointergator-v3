@@ -23,10 +23,10 @@ v3 是**邊緣閉環 BCI 解碼的成本比較研究**：在布林任務光譜�
 | `tests/` | pytest；測試一律用 `workdir` fixture |
 | `tools/` | 三支工具：codemap、note index、lint |
 | `docs/` | 筆記，加上兩份自動產生的地圖（`CODEMAP.md`、`NOTE_INDEX.md`） |
-| `data/` | 資料；`data/raw/` 不入 git（來源與 SHA-256 見 `data/README.md`） |
+| `data/` | 資料；`data/raw/` 不入 git（來源與 SHA-256 見 `data/DATA_README.md`） |
 | `experiments/` | 一次性的研究腳本與結果 |
 | `templates/` | `NOTE_RULES.md` 與筆記範本 |
-| `v2_import/` | v2 的唯讀冷凍快照，不准 import（見 `v2_import/README.md`） |
+| `v2_import/` | v2 的唯讀冷凍快照，不准 import（見 `v2_import/V2_IMPORT_README.md`） |
 | `.agents/skills/` | 專案 skill `project-map`：什麼時候讀哪份地圖 |
 | `.tmp/` | 暫存與任務單（`.tmp/tasks/`），不入 git |
 | `.obsidian/` | Obsidian 設定；只追蹤 `graph.json`、`community-plugins.json`、`extended-graph/data.json` |

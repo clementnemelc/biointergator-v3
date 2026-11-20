@@ -18,7 +18,7 @@ pytest-cache-files-*/
 .obsidian/plugins/extended-graph/*
 !.obsidian/plugins/extended-graph/data.json
 
-# --- 大型資料：raw 資料不入 git（來源、大小、SHA-256 見 data/README.md）---
+# --- 大型資料：raw 資料不入 git（來源、大小、SHA-256 見 data/DATA_README.md）---
 data/raw/
 
 # --- v2 參考區：唯一的 29 MB 資料檔已複製到 data/raw/，不在 git 內重複一份 ---

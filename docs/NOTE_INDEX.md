@@ -12,7 +12,7 @@
 
 | 筆記 | status | purpose |
 |---|---|---|
-| `data/README.md` | active | data/ 裡有哪些資料、從哪裡來、是不是完整未被改動？ |
+| `data/DATA_README.md` | active | data/ 裡有哪些資料、從哪裡來、是不是完整未被改動？ |
 | `docs/V3_V2_INVENTORY.md` | active | v2 的哪些資源可以帶到 v3、怎麼帶？哪些只當參考、哪些封存或可刪？ |
 
 ### 證據彙整
@@ -40,7 +40,7 @@
 - 下游（誰 `cites` 它）：（無）
 - 下游（它產生了誰）：（無）
 
-### `data/README.md`
+### `data/DATA_README.md`
 
 - type：索引｜status：active
 - 上游（`produced_by`）：（無）
@@ -92,7 +92,7 @@
 
 沒有任何連入或連出的筆記：
 
-- `data/README.md`（索引，active）
+- `data/DATA_README.md`（索引，active）
 
 ## 外部參考（v2_import）
 
@@ -107,7 +107,7 @@
 ```mermaid
 graph LR
     n0["AGENTS"]
-    n1["data/README"]
+    n1["DATA_README"]
     n2["NOTEBOOK"]
     n3["V3_INIT_GROWTH_LITREVIEW"]
     n4["V3_OVERVIEW"]
