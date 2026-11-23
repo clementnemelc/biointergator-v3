@@ -2,7 +2,7 @@
 
 # 筆記索引
 
-7 份筆記（active 7）、7 條筆記之間的邊、0 個孤立節點、2 條指向 `v2_import/` 的外部參考。
+8 份筆記（active 8）、7 條筆記之間的邊、0 個孤立節點、2 條指向 `v2_import/` 的外部參考。
 
 > 箭頭方向與 `templates/NOTE_RULES.md` 一致：從這份筆記指向它的依據。
 
@@ -29,6 +29,7 @@
 | 筆記 | status | purpose |
 |---|---|---|
 | `AGENTS.md` | active | 給 agent 的入口：v3 是什麼、專案長什麼樣、開工前先讀哪兩份地圖、以及不能違反的硬規則。 |
+| `experiments/flyhash/flyhash_README.md` | active | D1 蕈狀體先導實驗要怎麼做：FlyHash 基線用什麼資料集與評估協定重現、建構式生長怎麼套進 Kenyon 細胞層、三天各做什麼、停損判準是什麼？ |
 
 ## 上下游
 
@@ -88,6 +89,14 @@
 - 下游（誰 `cites` 它）：`docs/V3_INIT_GROWTH_LITREVIEW.md`、`docs/V3_OVERVIEW.md`
 - 下游（它產生了誰）：（無）
 
+### `experiments/flyhash/flyhash_README.md`
+
+- type：規範｜status：active
+- 上游（`produced_by`）：（無）
+- 上游（`cites`）：（無）
+- 下游（誰 `cites` 它）：（無）
+- 下游（它產生了誰）：（無）
+
 ## 孤立節點
 
 沒有任何連入或連出的筆記：
@@ -103,6 +112,23 @@
 | `docs/V3_OVERVIEW.md` | `cites` | `v2_import/docs/NLB_DRIFT_LOCAL_READOUT.md` |
 | `docs/V3_V2_INVENTORY.md` | `cites` | `v2_import/docs/NLB_DRIFT_LOCAL_READOUT.md` |
 
+## 其他非筆記目標
+
+指向既不是筆記、也不在 `v2_import/` 的檔案（例如腳本）：
+
+| 來源筆記 | 欄位 | 目標 |
+|---|---|---|
+| `experiments/flyhash/flyhash_README.md` | `produced_by` | `experiments/flyhash/run_baseline.py` |
+
+## 無法解析的連結
+
+lint 會把這些當成 ERROR；節錄於此方便一次修完：
+
+| 來源筆記 | 欄位 | 目標 |
+|---|---|---|
+| `experiments/flyhash/flyhash_README.md` | `cites` | `[[D1_MUSHROOM_BODY]]` |
+| `experiments/flyhash/flyhash_README.md` | `cites` | `[[V3_GROWTH_RULES]]` |
+
 ## 關係圖（status: active）
 
 ```mermaid
@@ -114,6 +140,7 @@ graph LR
     n4["V3_OVERVIEW"]
     n5["V3_V2_INVENTORY"]
     n6["V3_WHY_CONSTRUCTIVE"]
+    n7["flyhash_README"]
     n0 --> n4
     n1 --> n5
     n3 --> n6

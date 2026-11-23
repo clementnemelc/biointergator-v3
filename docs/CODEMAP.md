@@ -2,7 +2,7 @@
 
 # 程式碼地圖
 
-掃描 `src`、`tests`、`tools`、`experiments`；排除 `v2_import/`、`.tmp/`、`data/`。共 16 個 `.py`、102 個類別／函式。
+掃描 `src`、`tests`、`tools`、`experiments`；排除 `v2_import/`、`.tmp/`、`data/`。共 19 個 `.py`、115 個類別／函式。
 
 > 要找某個函式：先看下面的「警告」與「全專案符號索引」，再跳到「檔案明細」。
 
@@ -26,7 +26,9 @@
 
 ### 沒有 docstring 的公開函式（按檔案）
 
-（無）
+| 檔案 | 數量 |
+|---|---:|
+| `experiments/flyhash/run_baseline.py` | 2 |
 
 ### 無法用 `ast` 解析的檔案
 
@@ -36,6 +38,19 @@
 
 | 符號 | 種類 | 位置 | 說明 |
 |---|---|---|---|
+| `sq_dists` | function | `experiments/flyhash/evaluate.py:14` | Squared Euclidean distances (\|Q\| x \|D\|); Q, D dense arrays or sparse matrices. |
+| `_exclude_self` | function | `experiments/flyhash/evaluate.py:26` | （無說明） |
+| `true_neighbors` | function | `experiments/flyhash/evaluate.py:31` | Indices of the frac*n nearest database points to each query (unordered). |
+| `hash_ranking` | function | `experiments/flyhash/evaluate.py:38` | Top-R database indices per query in hash space, ties broken at random. |
+| `mean_average_precision` | function | `experiments/flyhash/evaluate.py:50` | mAP of ranked predictions (q x R) against true-neighbour sets (q x R). |
+| `self_check` | function | `experiments/flyhash/evaluate.py:64` | Perfect hash -> mAP 1; random or all-tied hash -> near-chance mAP (well under 1%). |
+| `fly_activations` | function | `experiments/flyhash/flyhash.py:12` | Kenyon-cell activations X @ M.T with a sparse binary projection M (m x d). |
+| `top_k_tags` | function | `experiments/flyhash/flyhash.py:22` | Winner-take-all: keep the k largest activations per row (APL inhibition). |
+| `fly_hash` | function | `experiments/flyhash/flyhash.py:31` | FlyHash tag of length k from m Kenyon cells (sampling rate p). |
+| `lsh_hash` | function | `experiments/flyhash/flyhash.py:36` | Classic LSH: dense i.i.d. Gaussian projection to k dims; sgn(Mx) if binary. |
+| `load_mnist` | function | `experiments/flyhash/run_baseline.py:26` | First 10,000 MNIST rows, each vector minus its own mean (README §2 point 1). |
+| `run_trial` | function | `experiments/flyhash/run_baseline.py:32` | （無說明） |
+| `main` | function | `experiments/flyhash/run_baseline.py:57` | （無說明） |
 | `workdir` | function | `tests/conftest.py:32` | A fresh, empty, writable directory named after the test, inside the repo. |
 | `load_tool` | function | `tests/test_build_codemap.py:10` | Load tools/build_codemap.py by path, without touching sys.path. |
 | `line_of` | function | `tests/test_build_codemap.py:68` | 1-based line number of the line that starts with needle. |
@@ -143,6 +158,9 @@
 
 | 檔案 | 行數 | 說明 | 符號數 |
 |---|---:|---|---:|
+| `experiments/flyhash/evaluate.py` | 80 | Evaluation protocol of Dasgupta et al. 2017 (README §2). | 6 |
+| `experiments/flyhash/flyhash.py` | 40 | FlyHash (Dasgupta et al. 2017) and the dense-Gaussian LSH it is compared with. | 4 |
+| `experiments/flyhash/run_baseline.py` | 96 | Day-1 grid of README §3.3: FlyHash vs LSH on MNIST, mAP over 50 trials. | 3 |
 | `src/bi3/__init__.py` | 13 | bi3：v3 的成本比較研究骨架（資料、任務、建構式、基線、模型、成本、統計、EDA、報告）。 | 0 |
 | `src/bi3/baselines/__init__.py` | 1 | 基線：ridge/Wiener、Rb-q4、TreeLUT、Tsetlin、LAD、LogicNets/Brevitas。 | 0 |
 | `src/bi3/construct/__init__.py` | 1 | 建構式演算法：RCG 立方覆蓋、統計式結構初始化、殘差＋發火生長。 | 0 |
@@ -161,6 +179,49 @@
 | `tools/lint_notes.py` | 153 | Check note frontmatter against templates/NOTE_RULES.md. | 6 |
 
 ## 檔案明細
+
+### `experiments/flyhash/evaluate.py`
+
+- 行數：80
+- 模組說明：Evaluation protocol of Dasgupta et al. 2017 (README §2).
+- import 誰（repo 內）：（無）
+- 被誰 import：`experiments/flyhash/run_baseline.py`
+
+| 符號 | 種類 | 行 | 簽名 | 說明 |
+|---|---|---:|---|---|
+| `sq_dists` | function | 14 | (Q, D) | Squared Euclidean distances (\|Q\| x \|D\|); Q, D dense arrays or sparse matrices. |
+| `_exclude_self` | function | 26 | (dist, queries) | （無說明） |
+| `true_neighbors` | function | 31 | (X, queries, frac=0.02) | Indices of the frac*n nearest database points to each query (unordered). |
+| `hash_ranking` | function | 38 | (H, queries, R, seed) | Top-R database indices per query in hash space, ties broken at random. |
+| `mean_average_precision` | function | 50 | (pred, truth, norm='R') | mAP of ranked predictions (q x R) against true-neighbour sets (q x R). |
+| `self_check` | function | 64 | () | Perfect hash -> mAP 1; random or all-tied hash -> near-chance mAP (well under 1%). |
+
+### `experiments/flyhash/flyhash.py`
+
+- 行數：40
+- 模組說明：FlyHash (Dasgupta et al. 2017) and the dense-Gaussian LSH it is compared with.
+- import 誰（repo 內）：（無）
+- 被誰 import：`experiments/flyhash/run_baseline.py`
+
+| 符號 | 種類 | 行 | 簽名 | 說明 |
+|---|---|---:|---|---|
+| `fly_activations` | function | 12 | (X, m, p, seed) | Kenyon-cell activations X @ M.T with a sparse binary projection M (m x d). |
+| `top_k_tags` | function | 22 | (A, k, binary=True) | Winner-take-all: keep the k largest activations per row (APL inhibition). |
+| `fly_hash` | function | 31 | (X, m, p, k, seed, binary=True) | FlyHash tag of length k from m Kenyon cells (sampling rate p). |
+| `lsh_hash` | function | 36 | (X, k, seed, binary=True) | Classic LSH: dense i.i.d. Gaussian projection to k dims; sgn(Mx) if binary. |
+
+### `experiments/flyhash/run_baseline.py`
+
+- 行數：96
+- 模組說明：Day-1 grid of README §3.3: FlyHash vs LSH on MNIST, mAP over 50 trials.
+- import 誰（repo 內）：`experiments/flyhash/evaluate.py`、`experiments/flyhash/flyhash.py`
+- 被誰 import：（無）
+
+| 符號 | 種類 | 行 | 簽名 | 說明 |
+|---|---|---:|---|---|
+| `load_mnist` | function | 26 | () | First 10,000 MNIST rows, each vector minus its own mean (README §2 point 1). |
+| `run_trial` | function | 32 | (X, t) | （無說明） |
+| `main` | function | 57 | () | （無說明） |
 
 ### `src/bi3/__init__.py`
 

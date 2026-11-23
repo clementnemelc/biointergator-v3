@@ -2,10 +2,10 @@
 type: 索引
 purpose: data/ 裡有哪些資料、從哪裡來、是不是完整未被改動？
 summary: |
-  只有一個資料檔：NLB MC_Maze 的 small 訓練集，29,207,528 位元組，SHA-256 為 dcaf3a524e2b… 開頭。
-  它放在 data/raw/ 且被 git 忽略，所以靠底下記錄的雜湊與大小確認沒有被動過。
+  兩個資料檔：NLB MC_Maze 的 small 訓練集（29,207,528 位元組，SHA-256 為 dcaf3a524e2b… 開頭），以及 FlyHash 先導用的 MNIST（54,950,490 位元組，SHA-256 為 82d7d7da0b83… 開頭）。
+  它們放在 data/raw/ 且被 git 忽略，所以靠底下記錄的雜湊與大小確認沒有被動過。
 status: active
-date: 2026-11-21
+date: 2026-11-24
 produced_by: []
 cites: ["[[V3_V2_INVENTORY]]"]
 ---
@@ -17,12 +17,19 @@ cites: ["[[V3_V2_INVENTORY]]"]
 | 檔名 | 大小 | SHA-256 |
 |---|---|---|
 | `data/raw/mc_maze_small_train.nwb` | 29,207,528 位元組（29.2 MB） | `dcaf3a524e2b2f65f163ee3b07789b8474bdfc6ca66098bc542ab93dff489884` |
+| `data/raw/mnist_784.npz` | 54,950,490 位元組（55.0 MB） | `82d7d7da0b83f77dcc7ac11ae0802ab24a6f521ae149f3d623c74ab37f2228b5` |
 
 ## 2. 來源
 
 - **資料集**：Neural Latents Benchmark（NLB）— MC_Maze，**small** 版本、**訓練**切分。
 - **取得方式**：從 v2 的工作目錄複製而來（`v2_import/experiments/nlb_regression/data/mc_maze_small_train.nwb`），複製後以 SHA-256 逐一比對確認一致。
 - **內容規模**：142 個神經單元、100 次試驗、10 ms 分箱。這是唯一在本地的 NLB 資料；完整的 NLB 資料集**還沒下載**，也還沒驗證格式（見 `docs/V3_V2_INVENTORY.md` 第 7 節）。
+
+### MNIST（`mnist_784.npz`）
+
+- **資料集**：OpenML `mnist_784`，version 1（70,000 × 784，像素 0–255，未縮放）。
+- **取得方式**：`sklearn.datasets.fetch_openml("mnist_784", version=1, as_frame=False, parser="liac-arff")`（scikit-learn 1.9.1），轉成 `uint8` 後以 `np.savez` 存成 `X`（70,000 × 784）與 `y`（標籤）。SHA-256 是這個 `.npz` 檔的雜湊。
+- **用途**：FlyHash 先導實驗（`experiments/flyhash/`），取前 10,000 筆。
 
 ## 3. 為什麼不在 git 裡
 
