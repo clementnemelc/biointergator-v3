@@ -23,21 +23,33 @@ def sq_dists(Q, D) -> np.ndarray:
     return qn[:, None] + dn[None, :] - 2.0 * cross
 
 
-def _exclude_self(dist: np.ndarray, queries: np.ndarray) -> np.ndarray:
+def _query_dists(D, queries) -> np.ndarray:
+    """Distances from queries to the database D; database-row queries skip themselves."""
+    queries = np.asarray(queries)
+    if queries.ndim == 2:
+        return sq_dists(queries, D)
+    dist = sq_dists(D[queries], D)
     dist[np.arange(len(queries)), queries] = np.inf
     return dist
 
 
-def true_neighbors(X: np.ndarray, queries: np.ndarray, frac: float = 0.02) -> np.ndarray:
-    """Indices of the frac*n nearest database points to each query (unordered)."""
+def true_neighbors(X: np.ndarray, queries, frac: float = 0.02) -> np.ndarray:
+    """Indices of the frac*n nearest database points to each query (unordered).
+
+    queries: database row indices (the query itself is excluded), or a 2-D array
+    of query vectors from outside the database.
+    """
     R = int(round(frac * len(X)))
-    dist = _exclude_self(sq_dists(X[queries], X), queries)
+    dist = _query_dists(X, queries)
     return np.argpartition(dist, R - 1, axis=1)[:, :R]
 
 
-def hash_ranking(H, queries: np.ndarray, R: int, seed: int) -> np.ndarray:
-    """Top-R database indices per query in hash space, ties broken at random."""
-    dist = _exclude_self(sq_dists(H[queries], H), queries)
+def hash_ranking(H, queries, R: int, seed: int, Hq=None) -> np.ndarray:
+    """Top-R database indices per query in hash space, ties broken at random.
+
+    Hq: hashes of queries from outside the database (then `queries` is ignored).
+    """
+    dist = sq_dists(Hq, H) if Hq is not None else _query_dists(H, queries)
     tiebreak = np.random.default_rng(seed).random(dist.shape)
     thr = np.partition(dist, R - 1, axis=1)[:, R - 1]
     out = np.empty((len(dist), R), dtype=np.int64)
@@ -84,6 +96,8 @@ def self_check() -> None:
     assert rand < 0.01, rand
     tied = mean_average_precision(hash_ranking(np.zeros((2000, 1)), q, R, 0), truth)
     assert tied < 0.01, tied  # all-tied hash must score chance, not index order
+    ext = true_neighbors(X, X[q])  # outside-database path: the copy of itself is not skipped
+    assert all(qi in row for qi, row in zip(q, ext))
 
 
 if __name__ == "__main__":

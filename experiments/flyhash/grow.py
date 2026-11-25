@@ -1,9 +1,16 @@
 """Day-2/3 constructive growth of the Kenyon-cell layer (README §4).
 
-Usage:  python grow.py --group {A,B,C,D,E} --seed 0
+Usage:  python grow.py --group {A,A8,B,C,D,E} --seed 0
         python grow.py --check          # the two self-checks of §4.4 only
-Group F is not grown: it is group E's network evaluated with random k positive
-cells instead of the top k, recorded at every checkpoint of an E run.
+Group A8 is group A with every cell sampled like R8 (probability proportional to
+pixel variance). Group F is not grown: it is group E's network evaluated without
+the top-k step, recorded at every checkpoint of an E run in three versions:
+F (per point, k random cells with activation > 0), F_sign (one fixed random set
+of k cells shared by all points, tag = sign of activation) and F_val (same cells,
+activation values kept, closest to the paper's random-tag control).
+Every checkpoint is also scored on 1,000 queries from outside the database
+(MNIST rows 60,000-69,999, the official test set) under the key "ext".
+Each run saves its projection matrix W (int8) to results/growth/W/.
 Each run writes results/growth/<group>_s<seed>.json (one file per run, so runs can go
 in parallel); report.py merges them into results/growth.json.
 
@@ -30,14 +37,17 @@ FANIN = 78  # = P * 784, shared by all three sources
 M0, M_A = 4 * K, 7840
 CHECKPOINTS = (64, 128, 256, 512, 1024, 2048, 3920)
 N_GROW_Q, N_EVAL_Q, N_SCORE_Q = 1000, 1000, 200
+N_EXT = 60_000  # MNIST rows from here on are the official test set
 GROUPS = {"B": ("R0",), "C": ("R0", "R8"), "D": ("R0", "R11"), "E": ("R0", "R8", "R11")}
 RESULTS = HERE / "results" / "growth"
 
 
 def load():
-    """Raw pixels (float64, integer-valued), their row sums, and the mean-centred X."""
-    Xraw = np.load(DATA)["X"][:N_DB].astype(np.float64)
-    return Xraw, Xraw.sum(1), Xraw - Xraw.mean(1, keepdims=True)
+    """Raw database pixels (float64, integer-valued), their row sums, the mean-centred
+    database, and the raw MNIST test rows used as outside-database queries."""
+    X = np.load(DATA)["X"]
+    Xraw, Xext = X[:N_DB].astype(np.float64), X[N_EXT:].astype(np.float64)
+    return Xraw, Xraw.sum(1), Xraw - Xraw.mean(1, keepdims=True), Xext
 
 
 def activations(Xraw, rowsum, W):
@@ -134,43 +144,67 @@ def r0_stream(seed):
     return np.random.default_rng([seed, 0])
 
 
-def checkpoint(m, W, idx, Xraw, rowsum, eq, e_truth, seed, sources=None, f_rng=None):
-    pred = hash_ranking(topk_tags(idx), eq, e_truth.shape[1], seed)
+def score(pred, truth):
+    return {"map": mean_average_precision(pred, truth, "hits"), "p200": precision_at_R(pred, truth)}
+
+
+def checkpoint(m, W, idx, Xraw, rowsum, eq, e_truth, ext, seed, sources=None, f_rngs=None):
+    R, H = e_truth.shape[1], topk_tags(idx)
     exc, inh = int((W > 0).sum()), int((W < 0).sum())
-    rec = {"m": m, "exc": exc, "inh": inh, "cost": exc + inh + m,
-           "map": mean_average_precision(pred, e_truth, "hits"), "p200": precision_at_R(pred, e_truth)}
+    rec = {"m": m, "exc": exc, "inh": inh, "cost": exc + inh + m, **score(hash_ranking(H, eq, R, seed), e_truth)}
+    Xq, rq, q_truth = ext
+    rec["ext"] = score(hash_ranking(H, None, R, seed, Hq=topk_tags(topk_scratch(Xq, rq, W)[0])), q_truth)
     if sources is not None:
         rec["sources"] = {s: sources.count(s) for s in ("R0", "R8", "R11")}
-    if f_rng is not None:
-        pf = hash_ranking(random_positive_tags(Xraw, rowsum, W, f_rng), eq, e_truth.shape[1], seed)
-        rec["F"] = {"map": mean_average_precision(pf, e_truth, "hits"), "p200": precision_at_R(pf, e_truth)}
+    if f_rngs is not None:
+        f_rand, f_fixed = f_rngs
+        rec["F"] = score(hash_ranking(random_positive_tags(Xraw, rowsum, W, f_rand), eq, R, seed), e_truth)
+        A = activations(Xraw, rowsum, W[f_fixed.choice(m, K, replace=False)])
+        rec["F_sign"] = score(hash_ranking(sp.csr_matrix(np.sign(A)), eq, R, seed), e_truth)
+        rec["F_val"] = score(hash_ranking(sp.csr_matrix(A), eq, R, seed), e_truth)
     return rec
 
 
-def setup(seed, Xc):
+def setup(seed, Xc, Xext):
     split = np.random.default_rng([seed, 1]).permutation(N_DB)
     gq, eq = split[:N_GROW_Q], split[N_GROW_Q:N_GROW_Q + N_EVAL_Q]
-    return gq, true_neighbors(Xc, gq), eq, true_neighbors(Xc, eq)
+    Xq = Xext[np.random.default_rng([seed, 5]).choice(len(Xext), N_EVAL_Q, replace=False)]
+    ext = (Xq, Xq.sum(1), true_neighbors(Xc, Xq - Xq.mean(1, keepdims=True)))
+    return gq, true_neighbors(Xc, gq), eq, true_neighbors(Xc, eq), ext
 
 
-def run_a(seed, Xraw, rowsum, Xc, log=print):
-    """Group A: 7,840 random cells at once; checkpoint m uses the first m of them."""
-    _, _, eq, e_truth = setup(seed, Xc)
-    W = (r0_stream(seed).random((M_A, Xraw.shape[1])) < P).astype(np.float64)
+def r8_probs(Xraw):
+    """R8 sampling probability per pixel: proportional to its variance on the raw database."""
+    v = Xraw.var(0)
+    return np.minimum(1.0, FANIN * v / v.sum())
+
+
+def save_w(group, seed, W):
+    (RESULTS / "W").mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(RESULTS / "W" / f"{group}_s{seed}.npz", W=W.astype(np.int8))
+
+
+def run_a(group, seed, Xraw, rowsum, Xc, Xext, log=print):
+    """Group A (R0 cells) or A8 (R8 cells): 7,840 cells at once; checkpoint m uses the first m."""
+    _, _, eq, e_truth, ext = setup(seed, Xc, Xext)
+    shape = (M_A, Xraw.shape[1])
+    W = (r0_stream(seed).random(shape) < P if group == "A"
+         else np.random.default_rng([seed, 6]).random(shape) < r8_probs(Xraw)).astype(np.float64)
     out = []
     for m in CHECKPOINTS + (M_A,):
         idx, _ = topk_scratch(Xraw, rowsum, W[:m])
-        out.append(checkpoint(m, W[:m], idx, Xraw, rowsum, eq, e_truth, seed))
-        log(f"A s{seed} m={m} mAP {out[-1]['map']:.3f} p200 {out[-1]['p200']:.3f}")
+        out.append(checkpoint(m, W[:m], idx, Xraw, rowsum, eq, e_truth, ext, seed))
+        log(f"{group} s{seed} m={m} mAP {out[-1]['map']:.3f} p200 {out[-1]['p200']:.3f} ext {out[-1]['ext']['map']:.3f}")
+    save_w(group, seed, W)
     return {"checkpoints": out}
 
 
-def run_growth(group, seed, Xraw, rowsum, Xc, log=print):
-    gq, g_truth, eq, e_truth = setup(seed, Xc)
+def run_growth(group, seed, Xraw, rowsum, Xc, Xext, log=print):
+    gq, g_truth, eq, e_truth, ext = setup(seed, Xc, Xext)
     R, d = g_truth.shape[1], Xraw.shape[1]
     rng_r0, rng = r0_stream(seed), np.random.default_rng([seed, 2])
-    f_rng = np.random.default_rng([seed, 3]) if group == "E" else None
-    ctx = {"Xraw": Xraw, "p8": np.minimum(1.0, FANIN * Xraw.var(0) / Xraw.var(0).sum())}
+    f_rngs = (np.random.default_rng([seed, 3]), np.random.default_rng([seed, 4])) if group == "E" else None
+    ctx = {"Xraw": Xraw, "p8": r8_probs(Xraw)}
     W = (rng_r0.random((M0, d)) < P).astype(np.float64)
     sources = ["R0"] * M0
     idx, val = topk_scratch(Xraw, rowsum, W)
@@ -201,9 +235,10 @@ def run_growth(group, seed, Xraw, rowsum, Xc, log=print):
                 steps.append({"m": m + 1, "source": s, "dmap": float(gains[c]),
                               "exc": int((w > 0).sum()), "inh": int((w < 0).sum())})
                 m += 1
-        ckpts.append(checkpoint(m, W, idx, Xraw, rowsum, eq, e_truth, seed, sources, f_rng))
+        ckpts.append(checkpoint(m, W, idx, Xraw, rowsum, eq, e_truth, ext, seed, sources, f_rngs))
         log(f"{group} s{seed} m={m} mAP {ckpts[-1]['map']:.3f} p200 {ckpts[-1]['p200']:.3f} "
             f"syn {ckpts[-1]['exc'] + ckpts[-1]['inh']} {ckpts[-1]['sources']}")
+    save_w(group, seed, W)
     return {"checkpoints": ckpts, "steps": steps}
 
 
@@ -231,19 +266,19 @@ def self_check(Xraw, rowsum, n=2000, m=256):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--group", choices=["A", *GROUPS])
+    ap.add_argument("--group", choices=["A", "A8", *GROUPS])
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
-    Xraw, rowsum, Xc = load()
+    Xraw, rowsum, Xc, Xext = load()
     self_check(Xraw, rowsum)
     print("self-check ok", flush=True)
     if a.check or not a.group:
         return
     t0 = time.time()
     log = lambda msg: print(f"[{time.time() - t0:7.0f}s] {msg}", flush=True)
-    res = (run_a(a.seed, Xraw, rowsum, Xc, log) if a.group == "A"
-           else run_growth(a.group, a.seed, Xraw, rowsum, Xc, log))
+    res = (run_a(a.group, a.seed, Xraw, rowsum, Xc, Xext, log) if a.group in ("A", "A8")
+           else run_growth(a.group, a.seed, Xraw, rowsum, Xc, Xext, log))
     res["seconds"] = time.time() - t0
     RESULTS.mkdir(parents=True, exist_ok=True)
     with open(RESULTS / f"{a.group}_s{a.seed}.json", "w", encoding="utf-8", newline="\n") as f:

@@ -2,7 +2,7 @@
 
 # 程式碼地圖
 
-掃描 `src`、`tests`、`tools`、`experiments`；排除 `v2_import/`、`.tmp/`、`data/`。共 21 個 `.py`、142 個類別／函式。
+掃描 `src`、`tests`、`tools`、`experiments`；排除 `v2_import/`、`.tmp/`、`data/`。共 21 個 `.py`、146 個類別／函式。
 
 > 要找某個函式：先看下面的「警告」與「全專案符號索引」，再跳到「檔案明細」。
 
@@ -28,7 +28,7 @@
 
 | 檔案 | 數量 |
 |---|---:|
-| `experiments/flyhash/grow.py` | 5 |
+| `experiments/flyhash/grow.py` | 7 |
 | `experiments/flyhash/report.py` | 5 |
 | `experiments/flyhash/run_baseline.py` | 2 |
 
@@ -41,42 +41,46 @@
 | 符號 | 種類 | 位置 | 說明 |
 |---|---|---|---|
 | `sq_dists` | function | `experiments/flyhash/evaluate.py:14` | Squared Euclidean distances (\|Q\| x \|D\|); Q, D dense arrays or sparse matrices. |
-| `_exclude_self` | function | `experiments/flyhash/evaluate.py:26` | （無說明） |
-| `true_neighbors` | function | `experiments/flyhash/evaluate.py:31` | Indices of the frac*n nearest database points to each query (unordered). |
-| `hash_ranking` | function | `experiments/flyhash/evaluate.py:38` | Top-R database indices per query in hash space, ties broken at random. |
-| `mean_average_precision` | function | `experiments/flyhash/evaluate.py:50` | mAP of ranked predictions (q x R) against true-neighbour sets (q x R). |
-| `precision_at_R` | function | `experiments/flyhash/evaluate.py:66` | Fraction of the top-R predictions that are true neighbours, averaged over queries. |
-| `_relevance` | function | `experiments/flyhash/evaluate.py:71` | （無說明） |
-| `self_check` | function | `experiments/flyhash/evaluate.py:75` | Perfect hash -> mAP 1; random or all-tied hash -> near-chance mAP (well under 1%). |
+| `_query_dists` | function | `experiments/flyhash/evaluate.py:26` | Distances from queries to the database D; database-row queries skip themselves. |
+| `true_neighbors` | function | `experiments/flyhash/evaluate.py:36` | Indices of the frac*n nearest database points to each query (unordered). |
+| `hash_ranking` | function | `experiments/flyhash/evaluate.py:47` | Top-R database indices per query in hash space, ties broken at random. |
+| `mean_average_precision` | function | `experiments/flyhash/evaluate.py:62` | mAP of ranked predictions (q x R) against true-neighbour sets (q x R). |
+| `precision_at_R` | function | `experiments/flyhash/evaluate.py:78` | Fraction of the top-R predictions that are true neighbours, averaged over queries. |
+| `_relevance` | function | `experiments/flyhash/evaluate.py:83` | （無說明） |
+| `self_check` | function | `experiments/flyhash/evaluate.py:87` | Perfect hash -> mAP 1; random or all-tied hash -> near-chance mAP (well under 1%). |
 | `fly_activations` | function | `experiments/flyhash/flyhash.py:12` | Kenyon-cell activations X @ M.T with a sparse binary projection M (m x d). |
 | `top_k_tags` | function | `experiments/flyhash/flyhash.py:22` | Winner-take-all: keep the k largest activations per row (APL inhibition). |
 | `fly_hash` | function | `experiments/flyhash/flyhash.py:31` | FlyHash tag of length k from m Kenyon cells (sampling rate p). |
 | `lsh_hash` | function | `experiments/flyhash/flyhash.py:36` | Classic LSH: dense i.i.d. Gaussian projection to k dims; sgn(Mx) if binary. |
-| `load` | function | `experiments/flyhash/grow.py:37` | Raw pixels (float64, integer-valued), their row sums, and the mean-centred X. |
-| `activations` | function | `experiments/flyhash/grow.py:43` | d * (X - mean) @ W.T, exact. |
-| `topk_scratch` | function | `experiments/flyhash/grow.py:48` | Top-K cells per point, sorted by (-activation, cell index). |
-| `insert_cell` | function | `experiments/flyhash/grow.py:58` | Top-K after adding cell j (larger than every existing index) with activations a. |
-| `tags` | function | `experiments/flyhash/grow.py:71` | Binary tag matrix (n x M_A) with a one at each (row, cell). |
-| `topk_tags` | function | `experiments/flyhash/grow.py:76` | （無說明） |
-| `random_positive_tags` | function | `experiments/flyhash/grow.py:80` | Group F: per point, K random cells among those with activation > 0 (fewer if not enough). |
-| `propose` | function | `experiments/flyhash/grow.py:93` | n candidate weight vectors in {-1, 0, +1}^d from one source (§4.3). |
-| `error_pairs` | function | `experiments/flyhash/grow.py:118` | (query, point) pairs that are false negatives and false positives of the current hash. |
-| `split_pool` | function | `experiments/flyhash/grow.py:125` | Split a fixed candidate total evenly over the sources; the remainder goes to random ones. |
-| `r0_stream` | function | `experiments/flyhash/grow.py:132` | R0 cells and group A share this stream, so 'accept every R0 proposal' rebuilds group A. |
-| `checkpoint` | function | `experiments/flyhash/grow.py:137` | （無說明） |
-| `setup` | function | `experiments/flyhash/grow.py:150` | （無說明） |
-| `run_a` | function | `experiments/flyhash/grow.py:156` | Group A: 7,840 random cells at once; checkpoint m uses the first m of them. |
-| `run_growth` | function | `experiments/flyhash/grow.py:168` | （無說明） |
-| `self_check` | function | `experiments/flyhash/grow.py:210` | §4.4: (1) incremental top-k == from scratch, ties included; |
-| `main` | function | `experiments/flyhash/grow.py:232` | （無說明） |
-| `load_runs` | function | `experiments/flyhash/report.py:30` | （無說明） |
-| `curves` | function | `experiments/flyhash/report.py:41` | group -> sorted list of (m, {metric: (mean, std, n)}). |
-| `first_reach` | function | `experiments/flyhash/report.py:55` | First checkpoint (m, metrics) whose mean mAP >= thr, or None. |
-| `seed_reach` | function | `experiments/flyhash/report.py:60` | Per seed, the first m with mAP >= that seed's own threshold (None if never). |
-| `summarize` | function | `experiments/flyhash/report.py:69` | （無說明） |
-| `table` | function | `experiments/flyhash/report.py:93` | （無說明） |
-| `plot` | function | `experiments/flyhash/report.py:106` | （無說明） |
-| `main` | function | `experiments/flyhash/report.py:140` | （無說明） |
+| `load` | function | `experiments/flyhash/grow.py:45` | Raw database pixels (float64, integer-valued), their row sums, the mean-centred |
+| `activations` | function | `experiments/flyhash/grow.py:53` | d * (X - mean) @ W.T, exact. |
+| `topk_scratch` | function | `experiments/flyhash/grow.py:58` | Top-K cells per point, sorted by (-activation, cell index). |
+| `insert_cell` | function | `experiments/flyhash/grow.py:68` | Top-K after adding cell j (larger than every existing index) with activations a. |
+| `tags` | function | `experiments/flyhash/grow.py:81` | Binary tag matrix (n x M_A) with a one at each (row, cell). |
+| `topk_tags` | function | `experiments/flyhash/grow.py:86` | （無說明） |
+| `random_positive_tags` | function | `experiments/flyhash/grow.py:90` | Group F: per point, K random cells among those with activation > 0 (fewer if not enough). |
+| `propose` | function | `experiments/flyhash/grow.py:103` | n candidate weight vectors in {-1, 0, +1}^d from one source (§4.3). |
+| `error_pairs` | function | `experiments/flyhash/grow.py:128` | (query, point) pairs that are false negatives and false positives of the current hash. |
+| `split_pool` | function | `experiments/flyhash/grow.py:135` | Split a fixed candidate total evenly over the sources; the remainder goes to random ones. |
+| `r0_stream` | function | `experiments/flyhash/grow.py:142` | R0 cells and group A share this stream, so 'accept every R0 proposal' rebuilds group A. |
+| `score` | function | `experiments/flyhash/grow.py:147` | （無說明） |
+| `checkpoint` | function | `experiments/flyhash/grow.py:151` | （無說明） |
+| `setup` | function | `experiments/flyhash/grow.py:168` | （無說明） |
+| `r8_probs` | function | `experiments/flyhash/grow.py:176` | R8 sampling probability per pixel: proportional to its variance on the raw database. |
+| `save_w` | function | `experiments/flyhash/grow.py:182` | （無說明） |
+| `run_a` | function | `experiments/flyhash/grow.py:187` | Group A (R0 cells) or A8 (R8 cells): 7,840 cells at once; checkpoint m uses the first m. |
+| `run_growth` | function | `experiments/flyhash/grow.py:202` | （無說明） |
+| `self_check` | function | `experiments/flyhash/grow.py:245` | §4.4: (1) incremental top-k == from scratch, ties included; |
+| `main` | function | `experiments/flyhash/grow.py:267` | （無說明） |
+| `load_runs` | function | `experiments/flyhash/report.py:37` | （無說明） |
+| `curves` | function | `experiments/flyhash/report.py:50` | group -> sorted list of (m, {metric: (mean, std, n)}). |
+| `first_reach` | function | `experiments/flyhash/report.py:66` | First checkpoint (m, metrics) whose mean mAP >= thr, or None. |
+| `seed_reach` | function | `experiments/flyhash/report.py:71` | Per seed, the first m with mAP >= that seed's own threshold (None if never). |
+| `summarize` | function | `experiments/flyhash/report.py:80` | （無說明） |
+| `table` | function | `experiments/flyhash/report.py:104` | （無說明） |
+| `ext_table` | function | `experiments/flyhash/report.py:117` | mAP on database queries vs. queries from outside the database (MNIST test rows). |
+| `plot` | function | `experiments/flyhash/report.py:129` | （無說明） |
+| `main` | function | `experiments/flyhash/report.py:163` | （無說明） |
 | `load_mnist` | function | `experiments/flyhash/run_baseline.py:26` | First 10,000 MNIST rows, each vector minus its own mean (README §2 point 1). |
 | `run_trial` | function | `experiments/flyhash/run_baseline.py:32` | （無說明） |
 | `main` | function | `experiments/flyhash/run_baseline.py:57` | （無說明） |
@@ -187,10 +191,10 @@
 
 | 檔案 | 行數 | 說明 | 符號數 |
 |---|---:|---|---:|
-| `experiments/flyhash/evaluate.py` | 91 | Evaluation protocol of Dasgupta et al. 2017 (README §2). | 8 |
+| `experiments/flyhash/evaluate.py` | 105 | Evaluation protocol of Dasgupta et al. 2017 (README §2). | 8 |
 | `experiments/flyhash/flyhash.py` | 40 | FlyHash (Dasgupta et al. 2017) and the dense-Gaussian LSH it is compared with. | 4 |
-| `experiments/flyhash/grow.py` | 254 | Day-2/3 constructive growth of the Kenyon-cell layer (README §4). | 17 |
-| `experiments/flyhash/report.py` | 159 | Merge grow.py runs, build the README §7.4 table and the three §4.6 curves. | 8 |
+| `experiments/flyhash/grow.py` | 289 | Day-2/3 constructive growth of the Kenyon-cell layer (README §4). | 20 |
+| `experiments/flyhash/report.py` | 183 | Merge grow.py runs, build the README §7.4 table and the three §4.6 curves. | 9 |
 | `experiments/flyhash/run_baseline.py` | 96 | Day-1 grid of README §3.3: FlyHash vs LSH on MNIST, mAP over 50 trials. | 3 |
 | `src/bi3/__init__.py` | 13 | bi3：v3 的成本比較研究骨架（資料、任務、建構式、基線、模型、成本、統計、EDA、報告）。 | 0 |
 | `src/bi3/baselines/__init__.py` | 1 | 基線：ridge/Wiener、Rb-q4、TreeLUT、Tsetlin、LAD、LogicNets/Brevitas。 | 0 |
@@ -213,7 +217,7 @@
 
 ### `experiments/flyhash/evaluate.py`
 
-- 行數：91
+- 行數：105
 - 模組說明：Evaluation protocol of Dasgupta et al. 2017 (README §2).
 - import 誰（repo 內）：（無）
 - 被誰 import：`experiments/flyhash/grow.py`、`experiments/flyhash/run_baseline.py`
@@ -221,13 +225,13 @@
 | 符號 | 種類 | 行 | 簽名 | 說明 |
 |---|---|---:|---|---|
 | `sq_dists` | function | 14 | (Q, D) | Squared Euclidean distances (\|Q\| x \|D\|); Q, D dense arrays or sparse matrices. |
-| `_exclude_self` | function | 26 | (dist, queries) | （無說明） |
-| `true_neighbors` | function | 31 | (X, queries, frac=0.02) | Indices of the frac*n nearest database points to each query (unordered). |
-| `hash_ranking` | function | 38 | (H, queries, R, seed) | Top-R database indices per query in hash space, ties broken at random. |
-| `mean_average_precision` | function | 50 | (pred, truth, norm='R') | mAP of ranked predictions (q x R) against true-neighbour sets (q x R). |
-| `precision_at_R` | function | 66 | (pred, truth) | Fraction of the top-R predictions that are true neighbours, averaged over queries. |
-| `_relevance` | function | 71 | (pred, truth) | （無說明） |
-| `self_check` | function | 75 | () | Perfect hash -> mAP 1; random or all-tied hash -> near-chance mAP (well under 1%). |
+| `_query_dists` | function | 26 | (D, queries) | Distances from queries to the database D; database-row queries skip themselves. |
+| `true_neighbors` | function | 36 | (X, queries, frac=0.02) | Indices of the frac*n nearest database points to each query (unordered). |
+| `hash_ranking` | function | 47 | (H, queries, R, seed, Hq=None) | Top-R database indices per query in hash space, ties broken at random. |
+| `mean_average_precision` | function | 62 | (pred, truth, norm='R') | mAP of ranked predictions (q x R) against true-neighbour sets (q x R). |
+| `precision_at_R` | function | 78 | (pred, truth) | Fraction of the top-R predictions that are true neighbours, averaged over queries. |
+| `_relevance` | function | 83 | (pred, truth) | （無說明） |
+| `self_check` | function | 87 | () | Perfect hash -> mAP 1; random or all-tied hash -> near-chance mAP (well under 1%). |
 
 ### `experiments/flyhash/flyhash.py`
 
@@ -245,48 +249,52 @@
 
 ### `experiments/flyhash/grow.py`
 
-- 行數：254
+- 行數：289
 - 模組說明：Day-2/3 constructive growth of the Kenyon-cell layer (README §4).
 - import 誰（repo 內）：`experiments/flyhash/evaluate.py`、`experiments/flyhash/run_baseline.py`
 - 被誰 import：（無）
 
 | 符號 | 種類 | 行 | 簽名 | 說明 |
 |---|---|---:|---|---|
-| `load` | function | 37 | () | Raw pixels (float64, integer-valued), their row sums, and the mean-centred X. |
-| `activations` | function | 43 | (Xraw, rowsum, W) | d * (X - mean) @ W.T, exact. |
-| `topk_scratch` | function | 48 | (Xraw, rowsum, W, chunk=1000) | Top-K cells per point, sorted by (-activation, cell index). |
-| `insert_cell` | function | 58 | (idx, val, a, j) | Top-K after adding cell j (larger than every existing index) with activations a. |
-| `tags` | function | 71 | (rows, cols, n) | Binary tag matrix (n x M_A) with a one at each (row, cell). |
-| `topk_tags` | function | 76 | (idx) | （無說明） |
-| `random_positive_tags` | function | 80 | (Xraw, rowsum, W, rng, chunk=1000) | Group F: per point, K random cells among those with activation > 0 (fewer if not enough). |
-| `propose` | function | 93 | (source, n, rng, ctx) | n candidate weight vectors in {-1, 0, +1}^d from one source (§4.3). |
-| `error_pairs` | function | 118 | (pred, truth, queries) | (query, point) pairs that are false negatives and false positives of the current hash. |
-| `split_pool` | function | 125 | (total, sources, rng) | Split a fixed candidate total evenly over the sources; the remainder goes to random ones. |
-| `r0_stream` | function | 132 | (seed) | R0 cells and group A share this stream, so 'accept every R0 proposal' rebuilds group A. |
-| `checkpoint` | function | 137 | (m, W, idx, Xraw, rowsum, eq, e_truth, seed, sources=None, f_rng=None) | （無說明） |
-| `setup` | function | 150 | (seed, Xc) | （無說明） |
-| `run_a` | function | 156 | (seed, Xraw, rowsum, Xc, log=print) | Group A: 7,840 random cells at once; checkpoint m uses the first m of them. |
-| `run_growth` | function | 168 | (group, seed, Xraw, rowsum, Xc, log=print) | （無說明） |
-| `self_check` | function | 210 | (Xraw, rowsum, n=2000, m=256) | §4.4: (1) incremental top-k == from scratch, ties included; |
-| `main` | function | 232 | () | （無說明） |
+| `load` | function | 45 | () | Raw database pixels (float64, integer-valued), their row sums, the mean-centred |
+| `activations` | function | 53 | (Xraw, rowsum, W) | d * (X - mean) @ W.T, exact. |
+| `topk_scratch` | function | 58 | (Xraw, rowsum, W, chunk=1000) | Top-K cells per point, sorted by (-activation, cell index). |
+| `insert_cell` | function | 68 | (idx, val, a, j) | Top-K after adding cell j (larger than every existing index) with activations a. |
+| `tags` | function | 81 | (rows, cols, n) | Binary tag matrix (n x M_A) with a one at each (row, cell). |
+| `topk_tags` | function | 86 | (idx) | （無說明） |
+| `random_positive_tags` | function | 90 | (Xraw, rowsum, W, rng, chunk=1000) | Group F: per point, K random cells among those with activation > 0 (fewer if not enough). |
+| `propose` | function | 103 | (source, n, rng, ctx) | n candidate weight vectors in {-1, 0, +1}^d from one source (§4.3). |
+| `error_pairs` | function | 128 | (pred, truth, queries) | (query, point) pairs that are false negatives and false positives of the current hash. |
+| `split_pool` | function | 135 | (total, sources, rng) | Split a fixed candidate total evenly over the sources; the remainder goes to random ones. |
+| `r0_stream` | function | 142 | (seed) | R0 cells and group A share this stream, so 'accept every R0 proposal' rebuilds group A. |
+| `score` | function | 147 | (pred, truth) | （無說明） |
+| `checkpoint` | function | 151 | (m, W, idx, Xraw, rowsum, eq, e_truth, ext, seed, sources=None, f_rngs=None) | （無說明） |
+| `setup` | function | 168 | (seed, Xc, Xext) | （無說明） |
+| `r8_probs` | function | 176 | (Xraw) | R8 sampling probability per pixel: proportional to its variance on the raw database. |
+| `save_w` | function | 182 | (group, seed, W) | （無說明） |
+| `run_a` | function | 187 | (group, seed, Xraw, rowsum, Xc, Xext, log=print) | Group A (R0 cells) or A8 (R8 cells): 7,840 cells at once; checkpoint m uses the first m. |
+| `run_growth` | function | 202 | (group, seed, Xraw, rowsum, Xc, Xext, log=print) | （無說明） |
+| `self_check` | function | 245 | (Xraw, rowsum, n=2000, m=256) | §4.4: (1) incremental top-k == from scratch, ties included; |
+| `main` | function | 267 | () | （無說明） |
 
 ### `experiments/flyhash/report.py`
 
-- 行數：159
+- 行數：183
 - 模組說明：Merge grow.py runs, build the README §7.4 table and the three §4.6 curves.
 - import 誰（repo 內）：（無）
 - 被誰 import：（無）
 
 | 符號 | 種類 | 行 | 簽名 | 說明 |
 |---|---|---:|---|---|
-| `load_runs` | function | 30 | () | （無說明） |
-| `curves` | function | 41 | (runs) | group -> sorted list of (m, {metric: (mean, std, n)}). |
-| `first_reach` | function | 55 | (points, thr) | First checkpoint (m, metrics) whose mean mAP >= thr, or None. |
-| `seed_reach` | function | 60 | (runs, g, thr_by_seed) | Per seed, the first m with mAP >= that seed's own threshold (None if never). |
-| `summarize` | function | 69 | (runs, cv) | （無說明） |
-| `table` | function | 93 | (summary) | （無說明） |
-| `plot` | function | 106 | (cv, summary, path) | （無說明） |
-| `main` | function | 140 | () | （無說明） |
+| `load_runs` | function | 37 | () | （無說明） |
+| `curves` | function | 50 | (runs) | group -> sorted list of (m, {metric: (mean, std, n)}). |
+| `first_reach` | function | 66 | (points, thr) | First checkpoint (m, metrics) whose mean mAP >= thr, or None. |
+| `seed_reach` | function | 71 | (runs, g, thr_by_seed) | Per seed, the first m with mAP >= that seed's own threshold (None if never). |
+| `summarize` | function | 80 | (runs, cv) | （無說明） |
+| `table` | function | 104 | (summary) | （無說明） |
+| `ext_table` | function | 117 | (cv) | mAP on database queries vs. queries from outside the database (MNIST test rows). |
+| `plot` | function | 129 | (cv, summary, path) | （無說明） |
+| `main` | function | 163 | () | （無說明） |
 
 ### `experiments/flyhash/run_baseline.py`
 

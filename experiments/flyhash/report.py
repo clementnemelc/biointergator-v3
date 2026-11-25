@@ -3,7 +3,9 @@
 Usage:  python report.py
 Reads results/growth/<group>_s<seed>.json; writes results/growth.json (all runs),
 results/growth_summary.json (per-group means) and results/curves.png, and prints
-the §7.4 table as Markdown.
+the §7.4 table and the outside-database query table as Markdown. Group F (per-point
+random tags, near chance) is in the tables but not in the plot: 8 categorical
+colours at most.
 """
 from __future__ import annotations
 
@@ -20,11 +22,16 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 RES = HERE / "results"
 M_A, M_MAX, MARGIN = 7840, 3920, 0.02
-GROUPS = ["A", "B", "C", "D", "E", "F"]
-COLORS = dict(zip(GROUPS, ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300"]))
-MARKERS = dict(zip(GROUPS, "osD^vx"))
-LABELS = {"A": "A 原版 FlyHash", "B": "B 隨機逐步加", "C": "C ＋敏感度 R8（與 A 重合）", "D": "D ＋Upstart R11",
-          "E": "E 全開", "F": "F 全開、無 APL 抑制"}
+GROUPS = ["A", "A8", "B", "C", "D", "E", "F", "F_sign", "F_val"]
+PLOTTED = [g for g in GROUPS if g != "F"]
+# fixed slot per entity, so a group keeps its colour across versions of the figure
+COLORS = {"A": "#2a78d6", "B": "#eb6834", "C": "#1baf7a", "D": "#eda100", "E": "#e87ba4",
+          "F_sign": "#008300", "A8": "#6250d6", "F_val": "#e34948"}
+MARKERS = dict(zip(PLOTTED, "oPsD^vxX"))
+LABELS = {"A": "A 原版 FlyHash", "A8": "A8 全部 R8 取樣", "B": "B 隨機逐步加", "C": "C ＋敏感度 R8（與 A 重合）",
+          "D": "D ＋Upstart R11", "E": "E 全開", "F": "F 每點隨機挑 k 個",
+          "F_sign": "F_sign 固定 k 個、取正負號", "F_val": "F_val 固定 k 個、保留活化值"}
+F_KEYS = ("F", "F_sign", "F_val")
 
 
 def load_runs():
@@ -32,9 +39,11 @@ def load_runs():
     for p in sorted((RES / "growth").glob("*_s*.json")):
         g, s = p.stem.split("_s")
         runs[(g, int(s))] = json.loads(p.read_text(encoding="utf-8"))
-    for (g, s), r in list(runs.items()):  # F = E's network with random positive tags
+    for (g, s), r in list(runs.items()):  # F variants = E's network without the top-k step
         if g == "E":
-            runs[("F", s)] = {"checkpoints": [{**c, **c["F"]} for c in r["checkpoints"]]}
+            for f in F_KEYS:
+                if all(f in c for c in r["checkpoints"]):
+                    runs[(f, s)] = {"checkpoints": [{**c, **c[f]} for c in r["checkpoints"]]}
     return runs
 
 
@@ -46,6 +55,8 @@ def curves(runs):
             for key, v in (("map", c["map"]), ("p200", c["p200"]), ("syn", c["exc"] + c["inh"]),
                            ("inh", c["inh"]), ("cost", c["cost"])):
                 acc[g][c["m"]][key].append(v)
+            if "ext" in c and g not in F_KEYS:
+                acc[g][c["m"]]["ext"].append(c["ext"]["map"])
     return {g: [(m, {k: (float(np.mean(v)), float(np.std(v, ddof=1)) if len(v) > 1 else 0.0, len(v))
                      for k, v in d.items()})
                 for m, d in sorted(ms.items())]
@@ -103,13 +114,25 @@ def table(summary):
     return "\n".join(lines)
 
 
+def ext_table(cv):
+    """mAP on database queries vs. queries from outside the database (MNIST test rows)."""
+    pct = lambda x: f"{100 * x[0]:.1f} ± {100 * x[1]:.1f}"
+    lines = ["| 組別 | m | 資料庫內查詢 mAP | 資料庫外查詢 mAP | 差（外 − 內） |", "|---|---|---|---|---|"]
+    for g in GROUPS:
+        for m, d in cv.get(g, []):
+            if "ext" in d and m in (M_MAX, M_A):
+                lines.append(f"| {g} | {m:,} | {pct(d['map'])} | {pct(d['ext'])} | "
+                             f"{100 * (d['ext'][0] - d['map'][0]):+.1f} |")
+    return "\n".join(lines)
+
+
 def plot(cv, summary, path):
     plt.rcParams["font.sans-serif"] = ["Microsoft JhengHei", "Microsoft YaHei", "DejaVu Sans"]
     plt.rcParams["axes.unicode_minus"] = False
     fig, axes = plt.subplots(1, 3, figsize=(16, 5), sharey=True)
     xs = [("m", "Kenyon 細胞數 m"), ("syn", "突觸數（非零權重）"), ("cost", "推論成本（突觸加法＋m）")]
     for ax, (key, xlabel) in zip(axes, xs):
-        for g in GROUPS:
+        for g in PLOTTED:
             if g not in cv:
                 continue
             pts = cv[g]
@@ -117,7 +140,7 @@ def plot(cv, summary, path):
             y = np.array([100 * p[1]["map"][0] for p in pts])
             e = np.array([100 * p[1]["map"][1] for p in pts])
             ax.plot(x, y, color=COLORS[g], marker=MARKERS[g], ms=6, lw=2,
-                    ls="--" if g == "F" else "-", label=LABELS[g])
+                    ls="--" if g.startswith("F") else "-", label=LABELS[g])
             ax.fill_between(x, y - e, y + e, color=COLORS[g], alpha=0.12, lw=0)
         ax.axhline(100 * summary["threshold"], color="#888780", lw=1, ls=":")
         ax.set_xscale("log")
@@ -131,15 +154,15 @@ def plot(cv, summary, path):
                  f"非劣門檻 {100 * summary['threshold']:.1f}%", color="#5f5e5a", fontsize=9, ha="right")
     axes[0].set_ylabel("mAP（%，k = 8，評估查詢；平均 ± 標準差）")
     handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="lower center", ncol=6, frameon=False, fontsize=9)
+    fig.legend(handles, labels, loc="lower center", ncol=4, frameon=False, fontsize=9)
     fig.suptitle("FlyHash 建構式生長：MNIST，k = 8，二值標籤，10 個種子", fontsize=13)
-    fig.tight_layout(rect=(0, 0.07, 1, 1))
+    fig.tight_layout(rect=(0, 0.11, 1, 1))
     fig.savefig(path, dpi=150)
 
 
 def main():
     runs = load_runs()
-    merged = {f"{g}/s{s}": r for (g, s), r in sorted(runs.items()) if g != "F"}
+    merged = {f"{g}/s{s}": r for (g, s), r in sorted(runs.items()) if g not in F_KEYS}
     with open(RES / "growth.json", "w", encoding="utf-8", newline="\n") as f:
         json.dump(merged, f, indent=1)
     cv = curves(runs)
@@ -151,6 +174,7 @@ def main():
     print(f"A(7840) mAP {100 * summary['A_map_7840']:.2f}%  threshold {100 * summary['threshold']:.2f}%  "
           f"A(7840) synapses {summary['A_syn_7840']:,.0f}")
     print(table(summary))
+    print(ext_table(cv))
     for g, r in summary["groups"].items():
         print(g, "per-seed reach m:", r["per_seed_reach_m"])
 
