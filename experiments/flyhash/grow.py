@@ -1,6 +1,6 @@
 """Day-2/3 constructive growth of the Kenyon-cell layer (README §4).
 
-Usage:  python grow.py --group {A,A8,B,C,D,E} --seed 0
+Usage:  python grow.py --group {A,A8,B,C,D,E,D_FN} --seed 0
         python grow.py --check          # the two self-checks of §4.4 only
 Group A8 is group A with every cell sampled like R8 (probability proportional to
 pixel variance). Group F is not grown: it is group E's network evaluated without
@@ -38,7 +38,8 @@ M0, M_A = 4 * K, 7840
 CHECKPOINTS = (64, 128, 256, 512, 1024, 2048, 3920)
 N_GROW_Q, N_EVAL_Q, N_SCORE_Q = 1000, 1000, 200
 N_EXT = 60_000  # MNIST rows from here on are the official test set
-GROUPS = {"B": ("R0",), "C": ("R0", "R8"), "D": ("R0", "R11"), "E": ("R0", "R8", "R11")}
+GROUPS = {"B": ("R0",), "C": ("R0", "R8"), "D": ("R0", "R11"), "E": ("R0", "R8", "R11"),
+          "D_FN": ("R0", "R11_FN")}  # D_FN: §7.7 S3, R11 without inhibitory synapses
 RESULTS = HERE / "results" / "growth"
 
 
@@ -101,7 +102,11 @@ def random_positive_tags(Xraw, rowsum, W, rng, chunk=1000):
 
 
 def propose(source, n, rng, ctx):
-    """n candidate weight vectors in {-1, 0, +1}^d from one source (§4.3)."""
+    """n candidate weight vectors in {-1, 0, +1}^d from one source (§4.3).
+
+    R11_FN (§7.7 S3) draws error pairs exactly like R11 but builds every cell the
+    false-negative way (+1 on the pixels high in both), so it has no -1 weights.
+    """
     d = ctx["Xraw"].shape[1]
     if source == "R0":
         return [(rng.random(d) < P).astype(np.float64) for _ in range(n)]
@@ -115,7 +120,7 @@ def propose(source, n, rng, ctx):
             break  # shortcut: no errors left, the pool just shrinks; never seen on MNIST
         q, j = pairs[rng.integers(len(pairs))]
         w = np.zeros(d)
-        if kind == "fn":  # true neighbour hashed apart: excite on pixels high in both
+        if kind == "fn" or source == "R11_FN":  # excite on pixels high in both
             w[np.argpartition(-np.minimum(X[q], X[j]), FANIN)[:FANIN]] = 1
         else:  # false neighbour hashed together: fire for q, stay silent for j
             diff = X[q] - X[j]
@@ -155,7 +160,7 @@ def checkpoint(m, W, idx, Xraw, rowsum, eq, e_truth, ext, seed, sources=None, f_
     Xq, rq, q_truth = ext
     rec["ext"] = score(hash_ranking(H, None, R, seed, Hq=topk_tags(topk_scratch(Xq, rq, W)[0])), q_truth)
     if sources is not None:
-        rec["sources"] = {s: sources.count(s) for s in ("R0", "R8", "R11")}
+        rec["sources"] = {s: sources.count(s) for s in ("R0", "R8", "R11", "R11_FN")}
     if f_rngs is not None:
         f_rand, f_fixed = f_rngs
         rec["F"] = score(hash_ranking(random_positive_tags(Xraw, rowsum, W, f_rand), eq, R, seed), e_truth)
@@ -217,7 +222,7 @@ def run_growth(group, seed, Xraw, rowsum, Xc, Xext, log=print):
             q, tr, tie = gq[sel], g_truth[sel], int(rng.integers(2**31))
             base_pred = hash_ranking(topk_tags(idx), q, R, tie)
             base = mean_average_precision(base_pred, tr, "hits")
-            if pool.get("R11"):
+            if pool.get("R11") or pool.get("R11_FN"):
                 ctx["fn"], ctx["fp"] = error_pairs(base_pred, tr, q)
             cands = [(w, s) for s, n in pool.items()
                      for w in propose(s, int(n), rng_r0 if s == "R0" else rng, ctx)]
@@ -238,6 +243,7 @@ def run_growth(group, seed, Xraw, rowsum, Xc, Xext, log=print):
         ckpts.append(checkpoint(m, W, idx, Xraw, rowsum, eq, e_truth, ext, seed, sources, f_rngs))
         log(f"{group} s{seed} m={m} mAP {ckpts[-1]['map']:.3f} p200 {ckpts[-1]['p200']:.3f} "
             f"syn {ckpts[-1]['exc'] + ckpts[-1]['inh']} {ckpts[-1]['sources']}")
+    assert group != "D_FN" or (W >= 0).all(), "D_FN grew an inhibitory synapse"
     save_w(group, seed, W)
     return {"checkpoints": ckpts, "steps": steps}
 

@@ -32,3 +32,8 @@ dist/
 
 # --- FlyHash：report.py 由 results/growth/*.json 合併產生，內容重複（約 15 MB），不入 git ---
 experiments/flyhash/results/growth.json
+# FlyHash：投影矩陣 W 與逐步 log 不入 git；W 的 SHA-256 與重現方式記在 experiments/flyhash/flyhash_README.md §7.7
+experiments/flyhash/results/growth/W/
+experiments/flyhash/results/growth/logs/
+experiments/flyhash/results/growth_s0.log
+experiments/flyhash/results/supplement.log

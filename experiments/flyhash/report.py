@@ -3,9 +3,9 @@
 Usage:  python report.py
 Reads results/growth/<group>_s<seed>.json; writes results/growth.json (all runs),
 results/growth_summary.json (per-group means) and results/curves.png, and prints
-the §7.4 table and the outside-database query table as Markdown. Group F (per-point
-random tags, near chance) is in the tables but not in the plot: 8 categorical
-colours at most.
+the §7.4 table and the outside-database query table as Markdown. Groups F (per-point
+random tags, near chance) and D_FN are in the tables but not in the plot: 8
+categorical colours at most. F codes appear in the left panel only.
 """
 from __future__ import annotations
 
@@ -22,14 +22,14 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 RES = HERE / "results"
 M_A, M_MAX, MARGIN = 7840, 3920, 0.02
-GROUPS = ["A", "A8", "B", "C", "D", "E", "F", "F_sign", "F_val"]
-PLOTTED = [g for g in GROUPS if g != "F"]
+GROUPS = ["A", "A8", "B", "C", "D", "D_FN", "E", "F", "F_sign", "F_val"]
+PLOTTED = [g for g in GROUPS if g not in ("F", "D_FN")]
 # fixed slot per entity, so a group keeps its colour across versions of the figure
 COLORS = {"A": "#2a78d6", "B": "#eb6834", "C": "#1baf7a", "D": "#eda100", "E": "#e87ba4",
           "F_sign": "#008300", "A8": "#6250d6", "F_val": "#e34948"}
 MARKERS = dict(zip(PLOTTED, "oPsD^vxX"))
 LABELS = {"A": "A 原版 FlyHash", "A8": "A8 全部 R8 取樣", "B": "B 隨機逐步加", "C": "C ＋敏感度 R8（與 A 重合）",
-          "D": "D ＋Upstart R11", "E": "E 全開", "F": "F 每點隨機挑 k 個",
+          "D": "D ＋Upstart R11", "D_FN": "D_FN R11 只留假陰性細胞", "E": "E 全開", "F": "F 每點隨機挑 k 個",
           "F_sign": "F_sign 固定 k 個、取正負號", "F_val": "F_val 固定 k 個、保留活化值"}
 F_KEYS = ("F", "F_sign", "F_val")
 
@@ -133,8 +133,8 @@ def plot(cv, summary, path):
     xs = [("m", "Kenyon 細胞數 m"), ("syn", "突觸數（非零權重）"), ("cost", "推論成本（突觸加法＋m）")]
     for ax, (key, xlabel) in zip(axes, xs):
         for g in PLOTTED:
-            if g not in cv:
-                continue
+            if g not in cv or (g.startswith("F") and key != "m"):
+                continue  # F codes use 8 cells, not E's synapses: their cost x-position is meaningless
             pts = cv[g]
             x = np.array([p[0] if key == "m" else p[1][key][0] for p in pts], float)
             y = np.array([100 * p[1]["map"][0] for p in pts])
