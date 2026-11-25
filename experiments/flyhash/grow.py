@@ -1,0 +1,254 @@
+"""Day-2/3 constructive growth of the Kenyon-cell layer (README §4).
+
+Usage:  python grow.py --group {A,B,C,D,E} --seed 0
+        python grow.py --check          # the two self-checks of §4.4 only
+Group F is not grown: it is group E's network evaluated with random k positive
+cells instead of the top k, recorded at every checkpoint of an E run.
+Each run writes results/growth/<group>_s<seed>.json (one file per run, so runs can go
+in parallel); report.py merges them into results/growth.json.
+
+Activations are computed exactly: d * (x - mean(x)) @ w from the raw integer
+pixels in float64, so every product and sum is an integer below 2**53 and the
+incremental top-k equals the from-scratch top-k bit for bit. Ties between equal
+activations go to the lower cell index (§4.4).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import time
+
+import numpy as np
+import scipy.sparse as sp
+
+from evaluate import hash_ranking, mean_average_precision, precision_at_R, true_neighbors
+from run_baseline import DATA, HERE, N_DB, P
+
+K = 8
+FANIN = 78  # = P * 784, shared by all three sources
+M0, M_A = 4 * K, 7840
+CHECKPOINTS = (64, 128, 256, 512, 1024, 2048, 3920)
+N_GROW_Q, N_EVAL_Q, N_SCORE_Q = 1000, 1000, 200
+GROUPS = {"B": ("R0",), "C": ("R0", "R8"), "D": ("R0", "R11"), "E": ("R0", "R8", "R11")}
+RESULTS = HERE / "results" / "growth"
+
+
+def load():
+    """Raw pixels (float64, integer-valued), their row sums, and the mean-centred X."""
+    Xraw = np.load(DATA)["X"][:N_DB].astype(np.float64)
+    return Xraw, Xraw.sum(1), Xraw - Xraw.mean(1, keepdims=True)
+
+
+def activations(Xraw, rowsum, W):
+    """d * (X - mean) @ W.T, exact."""
+    return Xraw.shape[1] * (Xraw @ W.T) - rowsum[:, None] * W.sum(1)[None, :]
+
+
+def topk_scratch(Xraw, rowsum, W, chunk=1000):
+    """Top-K cells per point, sorted by (-activation, cell index)."""
+    idx, val = np.empty((len(Xraw), K), np.int64), np.empty((len(Xraw), K))
+    for s in range(0, len(Xraw), chunk):
+        A = activations(Xraw[s:s + chunk], rowsum[s:s + chunk], W)
+        o = np.argsort(-A, axis=1, kind="stable")[:, :K]
+        idx[s:s + chunk], val[s:s + chunk] = o, np.take_along_axis(A, o, 1)
+    return idx, val
+
+
+def insert_cell(idx, val, a, j):
+    """Top-K after adding cell j (larger than every existing index) with activations a."""
+    r = np.flatnonzero(a > val[:, -1])  # strict: on a tie the older cell keeps its place
+    if len(r) == 0:
+        return idx, val
+    idx, val = idx.copy(), val.copy()
+    v = np.concatenate([val[r, :-1], a[r, None]], 1)
+    i = np.concatenate([idx[r, :-1], np.full((len(r), 1), j)], 1)
+    o = np.argsort(-v, axis=1, kind="stable")
+    val[r], idx[r] = np.take_along_axis(v, o, 1), np.take_along_axis(i, o, 1)
+    return idx, val
+
+
+def tags(rows, cols, n):
+    """Binary tag matrix (n x M_A) with a one at each (row, cell)."""
+    return sp.csr_matrix((np.ones(len(rows)), (rows, cols)), shape=(n, M_A))
+
+
+def topk_tags(idx):
+    return tags(np.repeat(np.arange(len(idx)), K), idx.ravel(), len(idx))
+
+
+def random_positive_tags(Xraw, rowsum, W, rng, chunk=1000):
+    """Group F: per point, K random cells among those with activation > 0 (fewer if not enough)."""
+    rows, cols = [], []
+    for s in range(0, len(Xraw), chunk):
+        A = activations(Xraw[s:s + chunk], rowsum[s:s + chunk], W)
+        keys = np.where(A > 0, rng.random(A.shape), -1.0)
+        o = np.argsort(-keys, axis=1)[:, :K]
+        r, c = np.nonzero(np.take_along_axis(keys, o, 1) >= 0)
+        rows.append(r + s)
+        cols.append(o[r, c])
+    return tags(np.concatenate(rows), np.concatenate(cols), len(Xraw))
+
+
+def propose(source, n, rng, ctx):
+    """n candidate weight vectors in {-1, 0, +1}^d from one source (§4.3)."""
+    d = ctx["Xraw"].shape[1]
+    if source == "R0":
+        return [(rng.random(d) < P).astype(np.float64) for _ in range(n)]
+    if source == "R8":
+        return [(rng.random(d) < ctx["p8"]).astype(np.float64) for _ in range(n)]
+    out, X = [], ctx["Xraw"]
+    for t in range(n):
+        kind = "fn" if t % 2 == 0 else "fp"  # half false negatives, half false positives
+        pairs = ctx[kind] if len(ctx[kind]) else ctx["fp" if kind == "fn" else "fn"]
+        if not len(pairs):
+            break  # shortcut: no errors left, the pool just shrinks; never seen on MNIST
+        q, j = pairs[rng.integers(len(pairs))]
+        w = np.zeros(d)
+        if kind == "fn":  # true neighbour hashed apart: excite on pixels high in both
+            w[np.argpartition(-np.minimum(X[q], X[j]), FANIN)[:FANIN]] = 1
+        else:  # false neighbour hashed together: fire for q, stay silent for j
+            diff = X[q] - X[j]
+            w[np.argpartition(-diff, FANIN // 2)[:FANIN // 2]] = 1
+            w[np.argpartition(diff, FANIN // 2)[:FANIN // 2]] = -1
+        out.append(w)
+    return out
+
+
+def error_pairs(pred, truth, queries):
+    """(query, point) pairs that are false negatives and false positives of the current hash."""
+    fn = [(q, j) for q, p, t in zip(queries, pred, truth) for j in np.setdiff1d(t, p)]
+    fp = [(q, j) for q, p, t in zip(queries, pred, truth) for j in np.setdiff1d(p, t)]
+    return np.array(fn, dtype=np.int64).reshape(-1, 2), np.array(fp, dtype=np.int64).reshape(-1, 2)
+
+
+def split_pool(total, sources, rng):
+    """Split a fixed candidate total evenly over the sources; the remainder goes to random ones."""
+    n = np.full(len(sources), total // len(sources))
+    n[rng.choice(len(sources), total % len(sources), replace=False)] += 1
+    return dict(zip(sources, n))
+
+
+def r0_stream(seed):
+    """R0 cells and group A share this stream, so 'accept every R0 proposal' rebuilds group A."""
+    return np.random.default_rng([seed, 0])
+
+
+def checkpoint(m, W, idx, Xraw, rowsum, eq, e_truth, seed, sources=None, f_rng=None):
+    pred = hash_ranking(topk_tags(idx), eq, e_truth.shape[1], seed)
+    exc, inh = int((W > 0).sum()), int((W < 0).sum())
+    rec = {"m": m, "exc": exc, "inh": inh, "cost": exc + inh + m,
+           "map": mean_average_precision(pred, e_truth, "hits"), "p200": precision_at_R(pred, e_truth)}
+    if sources is not None:
+        rec["sources"] = {s: sources.count(s) for s in ("R0", "R8", "R11")}
+    if f_rng is not None:
+        pf = hash_ranking(random_positive_tags(Xraw, rowsum, W, f_rng), eq, e_truth.shape[1], seed)
+        rec["F"] = {"map": mean_average_precision(pf, e_truth, "hits"), "p200": precision_at_R(pf, e_truth)}
+    return rec
+
+
+def setup(seed, Xc):
+    split = np.random.default_rng([seed, 1]).permutation(N_DB)
+    gq, eq = split[:N_GROW_Q], split[N_GROW_Q:N_GROW_Q + N_EVAL_Q]
+    return gq, true_neighbors(Xc, gq), eq, true_neighbors(Xc, eq)
+
+
+def run_a(seed, Xraw, rowsum, Xc, log=print):
+    """Group A: 7,840 random cells at once; checkpoint m uses the first m of them."""
+    _, _, eq, e_truth = setup(seed, Xc)
+    W = (r0_stream(seed).random((M_A, Xraw.shape[1])) < P).astype(np.float64)
+    out = []
+    for m in CHECKPOINTS + (M_A,):
+        idx, _ = topk_scratch(Xraw, rowsum, W[:m])
+        out.append(checkpoint(m, W[:m], idx, Xraw, rowsum, eq, e_truth, seed))
+        log(f"A s{seed} m={m} mAP {out[-1]['map']:.3f} p200 {out[-1]['p200']:.3f}")
+    return {"checkpoints": out}
+
+
+def run_growth(group, seed, Xraw, rowsum, Xc, log=print):
+    gq, g_truth, eq, e_truth = setup(seed, Xc)
+    R, d = g_truth.shape[1], Xraw.shape[1]
+    rng_r0, rng = r0_stream(seed), np.random.default_rng([seed, 2])
+    f_rng = np.random.default_rng([seed, 3]) if group == "E" else None
+    ctx = {"Xraw": Xraw, "p8": np.minimum(1.0, FANIN * Xraw.var(0) / Xraw.var(0).sum())}
+    W = (rng_r0.random((M0, d)) < P).astype(np.float64)
+    sources = ["R0"] * M0
+    idx, val = topk_scratch(Xraw, rowsum, W)
+    m, steps, ckpts = M0, [], []
+    for cp in CHECKPOINTS:
+        while m < cp:
+            b = min(math.ceil(m / 16), cp - m)
+            pool = split_pool(2 * b, GROUPS[group], rng)
+            sel = rng.choice(N_GROW_Q, N_SCORE_Q, replace=False)  # shared by every candidate this step
+            q, tr, tie = gq[sel], g_truth[sel], int(rng.integers(2**31))
+            base_pred = hash_ranking(topk_tags(idx), q, R, tie)
+            base = mean_average_precision(base_pred, tr, "hits")
+            if pool.get("R11"):
+                ctx["fn"], ctx["fp"] = error_pairs(base_pred, tr, q)
+            cands = [(w, s) for s, n in pool.items()
+                     for w in propose(s, int(n), rng_r0 if s == "R0" else rng, ctx)]
+            acts, gains = [], []
+            for w, _ in cands:
+                a = activations(Xraw, rowsum, w[None])[:, 0]
+                i2, _ = insert_cell(idx, val, a, m)
+                acts.append(a)
+                gains.append(mean_average_precision(hash_ranking(topk_tags(i2), q, R, tie), tr, "hits") - base)
+            for c in np.argsort(-np.array(gains), kind="stable")[:b]:  # greedy batch, no interactions
+                w, s = cands[c]
+                idx, val = insert_cell(idx, val, acts[c], m)
+                W = np.vstack([W, w])
+                sources.append(s)
+                steps.append({"m": m + 1, "source": s, "dmap": float(gains[c]),
+                              "exc": int((w > 0).sum()), "inh": int((w < 0).sum())})
+                m += 1
+        ckpts.append(checkpoint(m, W, idx, Xraw, rowsum, eq, e_truth, seed, sources, f_rng))
+        log(f"{group} s{seed} m={m} mAP {ckpts[-1]['map']:.3f} p200 {ckpts[-1]['p200']:.3f} "
+            f"syn {ckpts[-1]['exc'] + ckpts[-1]['inh']} {ckpts[-1]['sources']}")
+    return {"checkpoints": ckpts, "steps": steps}
+
+
+def self_check(Xraw, rowsum, n=2000, m=256):
+    """§4.4: (1) incremental top-k == from scratch, ties included;
+    (2) one R0 proposal per step, always accepted, rebuilds group A's first m cells."""
+    X, s = Xraw[:n], rowsum[:n]
+    W = np.random.default_rng(0).choice([-1.0, 0.0, 1.0], p=[0.05, 0.9, 0.05], size=(60, Xraw.shape[1]))
+    W[30:] = W[:30]  # twins tie exactly on every point; the older twin must always win
+    idx, val = topk_scratch(X, s, W[:K])
+    for j in range(K, len(W)):  # compare after every insert: later cells can hide a wrong tie
+        idx, val = insert_cell(idx, val, activations(X, s, W[j:j + 1])[:, 0], j)
+        assert np.array_equal(idx, topk_scratch(X, s, W[:j + 1])[0]), f"incremental != scratch at cell {j}"
+    rng = r0_stream(7)
+    G = (rng.random((M0, Xraw.shape[1])) < P).astype(np.float64)
+    idx, val = topk_scratch(X, s, G)
+    for j in range(M0, m):
+        w = propose("R0", 1, rng, {"Xraw": X})[0]
+        G = np.vstack([G, w])
+        idx, val = insert_cell(idx, val, activations(X, s, w[None])[:, 0], j)
+    A = (r0_stream(7).random((M_A, Xraw.shape[1])) < P).astype(np.float64)[:m]
+    assert np.array_equal(G, A), "R0 stream does not rebuild group A's cells"
+    assert np.array_equal(idx, topk_scratch(X, s, A)[0]), "accept-all growth != group A top-k"
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--group", choices=["A", *GROUPS])
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--check", action="store_true")
+    a = ap.parse_args()
+    Xraw, rowsum, Xc = load()
+    self_check(Xraw, rowsum)
+    print("self-check ok", flush=True)
+    if a.check or not a.group:
+        return
+    t0 = time.time()
+    log = lambda msg: print(f"[{time.time() - t0:7.0f}s] {msg}", flush=True)
+    res = (run_a(a.seed, Xraw, rowsum, Xc, log) if a.group == "A"
+           else run_growth(a.group, a.seed, Xraw, rowsum, Xc, log))
+    res["seconds"] = time.time() - t0
+    RESULTS.mkdir(parents=True, exist_ok=True)
+    with open(RESULTS / f"{a.group}_s{a.seed}.json", "w", encoding="utf-8", newline="\n") as f:
+        json.dump(res, f, indent=1)
+
+
+if __name__ == "__main__":
+    main()

@@ -50,15 +50,26 @@ def hash_ranking(H, queries: np.ndarray, R: int, seed: int) -> np.ndarray:
 def mean_average_precision(pred: np.ndarray, truth: np.ndarray, norm: str = "R") -> float:
     """mAP of ranked predictions (q x R) against true-neighbour sets (q x R).
 
-    norm="R": AP divided by R (README §2 point 2, first pass).
-    norm="hits": AP divided by the number of true neighbours retrieved (standard
-    IR average precision; the §3.4 debug round). A query with no hits scores 0.
+    norm="R": AP divided by R, TREC style (README §2 point 2, first pass).
+    norm="hits": AP averaged over the hits only, i.e. divided by the number of true
+    neighbours retrieved (the hashing-code variant; the §3.4 debug round, used from
+    day 2 on). A query with no hits scores 0. One hit at rank 1 already gives AP = 1,
+    so report precision_at_R alongside it.
     """
+    rel = _relevance(pred, truth)
     R = truth.shape[1]
-    rel = np.array([np.isin(p, t) for p, t in zip(pred, truth)], dtype=np.float64)
     prec_at_i = np.cumsum(rel, axis=1) / np.arange(1, R + 1)
     denom = R if norm == "R" else np.maximum(rel.sum(1), 1)
     return float(((prec_at_i * rel).sum(1) / denom).mean())
+
+
+def precision_at_R(pred: np.ndarray, truth: np.ndarray) -> float:
+    """Fraction of the top-R predictions that are true neighbours, averaged over queries."""
+    return float(_relevance(pred, truth).mean())
+
+
+def _relevance(pred: np.ndarray, truth: np.ndarray) -> np.ndarray:
+    return np.array([np.isin(p, t) for p, t in zip(pred, truth)], dtype=np.float64)
 
 
 def self_check() -> None:

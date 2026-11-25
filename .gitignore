@@ -29,3 +29,6 @@ v2_import/experiments/nlb_regression/data/
 build/
 dist/
 .venv/
+
+# --- FlyHash：report.py 由 results/growth/*.json 合併產生，內容重複（約 15 MB），不入 git ---
+experiments/flyhash/results/growth.json

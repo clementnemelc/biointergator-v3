@@ -25,6 +25,7 @@ bench = [
     "snntorch",
     "pynwb",
     "scikit-learn",
+    "matplotlib",
 ]
 # 第二階段：B2 少量資料重新校準（FALCON；資料從 DANDI 下載）
 falcon = [
