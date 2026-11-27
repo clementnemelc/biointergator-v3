@@ -2,7 +2,7 @@
 
 # 程式碼地圖
 
-掃描 `src`、`tests`、`tools`、`experiments`；排除 `v2_import/`、`.tmp/`、`data/`。共 23 個 `.py`、161 個類別／函式。
+掃描 `src`、`tests`、`tools`、`experiments`；排除 `v2_import/`、`.tmp/`、`data/`。共 24 個 `.py`、169 個類別／函式。
 
 > 要找某個函式：先看下面的「警告」與「全專案符號索引」，再跳到「檔案明細」。
 
@@ -28,11 +28,12 @@
 
 | 檔案 | 數量 |
 |---|---:|
-| `experiments/flyhash/grow.py` | 7 |
+| `experiments/flyhash/grow.py` | 6 |
 | `experiments/flyhash/report.py` | 5 |
 | `experiments/flyhash/run_baseline.py` | 2 |
 | `experiments/flyhash/supplement.py` | 1 |
 | `experiments/flyhash/supplement3.py` | 7 |
+| `experiments/flyhash/supplement4.py` | 6 |
 
 ### 無法用 `ast` 解析的檔案
 
@@ -72,9 +73,9 @@
 | `r8_probs` | function | `experiments/flyhash/grow.py:197` | R8 sampling probability per pixel: proportional to its variance on the raw database. |
 | `save_w` | function | `experiments/flyhash/grow.py:203` | （無說明） |
 | `run_a` | function | `experiments/flyhash/grow.py:208` | Group A (R0 cells) or A8 (R8 cells): 7,840 cells at once; checkpoint m uses the first m. |
-| `run_growth` | function | `experiments/flyhash/grow.py:223` | （無說明） |
-| `self_check` | function | `experiments/flyhash/grow.py:273` | §4.4: (1) incremental top-k == from scratch, ties included, raw and normalised; |
-| `main` | function | `experiments/flyhash/grow.py:309` | （無說明） |
+| `run_growth` | function | `experiments/flyhash/grow.py:223` | W0 (§7.9): start from these cells instead of M0 R0 cells. Then activations are always |
+| `self_check` | function | `experiments/flyhash/grow.py:294` | §4.4: (1) incremental top-k == from scratch, ties included, raw and normalised; |
+| `main` | function | `experiments/flyhash/grow.py:330` | （無說明） |
 | `load_runs` | function | `experiments/flyhash/report.py:42` | （無說明） |
 | `curves` | function | `experiments/flyhash/report.py:62` | group -> sorted list of (m, {metric: (mean, std, n)}). |
 | `first_reach` | function | `experiments/flyhash/report.py:78` | First checkpoint (m, metrics) whose mean mAP >= thr, or None. |
@@ -94,13 +95,21 @@
 | `sparse_and_dense` | function | `experiments/flyhash/supplement3.py:39` | Top-8 tags and (optionally) the 96-cell dense code (activation > own mean when norm). |
 | `train_rows` | function | `experiments/flyhash/supplement3.py:56` | （無說明） |
 | `kmeans_templates` | function | `experiments/flyhash/supplement3.py:61` | m MiniBatchKMeans centres, each sparsified to its FANIN largest \|values\| as +-1. |
-| `itq` | function | `experiments/flyhash/supplement3.py:72` | ITQ (Gong & Lazebnik 2011): orthogonal R minimising \|\|sign(VR) - VR\|\|_F. Returns R, errors. |
-| `itq_codes` | function | `experiments/flyhash/supplement3.py:86` | （無說明） |
-| `check_itq` | function | `experiments/flyhash/supplement3.py:95` | （無說明） |
-| `self_check` | function | `experiments/flyhash/supplement3.py:100` | （無說明） |
-| `data_stage` | function | `experiments/flyhash/supplement3.py:112` | （無說明） |
-| `grown_stage` | function | `experiments/flyhash/supplement3.py:139` | （無說明） |
-| `main` | function | `experiments/flyhash/supplement3.py:155` | （無說明） |
+| `sparsify` | function | `experiments/flyhash/supplement3.py:69` | Each row keeps its FANIN largest \|values\| as their sign (+-1); the rest are 0. |
+| `itq` | function | `experiments/flyhash/supplement3.py:77` | ITQ (Gong & Lazebnik 2011): orthogonal R minimising \|\|sign(VR) - VR\|\|_F. Returns R, errors. |
+| `itq_codes` | function | `experiments/flyhash/supplement3.py:91` | （無說明） |
+| `check_itq` | function | `experiments/flyhash/supplement3.py:100` | （無說明） |
+| `self_check` | function | `experiments/flyhash/supplement3.py:105` | （無說明） |
+| `data_stage` | function | `experiments/flyhash/supplement3.py:117` | （無說明） |
+| `grown_stage` | function | `experiments/flyhash/supplement3.py:144` | （無說明） |
+| `main` | function | `experiments/flyhash/supplement3.py:160` | （無說明） |
+| `competitive` | function | `experiments/flyhash/supplement4.py:31` | Winner-take-all competitive learning on unit vectors: only the template with the largest |
+| `w_path` | function | `experiments/flyhash/supplement4.py:51` | （無說明） |
+| `init_stage` | function | `experiments/flyhash/supplement4.py:55` | （無說明） |
+| `grow_stage` | function | `experiments/flyhash/supplement4.py:71` | （無說明） |
+| `summary_stage` | function | `experiments/flyhash/supplement4.py:84` | （無說明） |
+| `self_check` | function | `experiments/flyhash/supplement4.py:108` | （無說明） |
+| `main` | function | `experiments/flyhash/supplement4.py:117` | （無說明） |
 | `workdir` | function | `tests/conftest.py:32` | A fresh, empty, writable directory named after the test, inside the repo. |
 | `load_tool` | function | `tests/test_build_codemap.py:10` | Load tools/build_codemap.py by path, without touching sys.path. |
 | `line_of` | function | `tests/test_build_codemap.py:68` | 1-based line number of the line that starts with needle. |
@@ -210,11 +219,12 @@
 |---|---:|---|---:|
 | `experiments/flyhash/evaluate.py` | 105 | Evaluation protocol of Dasgupta et al. 2017 (README §2). | 8 |
 | `experiments/flyhash/flyhash.py` | 40 | FlyHash (Dasgupta et al. 2017) and the dense-Gaussian LSH it is compared with. | 4 |
-| `experiments/flyhash/grow.py` | 331 | Day-2/3 constructive growth of the Kenyon-cell layer (README §4). | 21 |
+| `experiments/flyhash/grow.py` | 352 | Day-2/3 constructive growth of the Kenyon-cell layer (README §4). | 21 |
 | `experiments/flyhash/report.py` | 195 | Merge grow.py runs, build the README §7.4 table and the three §4.6 curves. | 9 |
 | `experiments/flyhash/run_baseline.py` | 96 | Day-1 grid of README §3.3: FlyHash vs LSH on MNIST, mAP over 50 trials. | 3 |
 | `experiments/flyhash/supplement.py` | 84 | Second supplement round, README §7.7: S2 (activation scale of R0 vs R8 cells) and | 3 |
-| `experiments/flyhash/supplement3.py` | 168 | Third round, README §7.8: per-cell normalisation (N) and data-dependent controls (S4). | 11 |
+| `experiments/flyhash/supplement3.py` | 173 | Third round, README §7.8: per-cell normalisation (N) and data-dependent controls (S4). | 12 |
+| `experiments/flyhash/supplement4.py` | 135 | Fourth round, README §7.9: start from a statistical model (k-means templates), then grow. | 7 |
 | `src/bi3/__init__.py` | 13 | bi3：v3 的成本比較研究骨架（資料、任務、建構式、基線、模型、成本、統計、EDA、報告）。 | 0 |
 | `src/bi3/baselines/__init__.py` | 1 | 基線：ridge/Wiener、Rb-q4、TreeLUT、Tsetlin、LAD、LogicNets/Brevitas。 | 0 |
 | `src/bi3/construct/__init__.py` | 1 | 建構式演算法：RCG 立方覆蓋、統計式結構初始化、殘差＋發火生長。 | 0 |
@@ -268,10 +278,10 @@
 
 ### `experiments/flyhash/grow.py`
 
-- 行數：331
+- 行數：352
 - 模組說明：Day-2/3 constructive growth of the Kenyon-cell layer (README §4).
 - import 誰（repo 內）：`experiments/flyhash/evaluate.py`、`experiments/flyhash/run_baseline.py`
-- 被誰 import：`experiments/flyhash/supplement.py`、`experiments/flyhash/supplement3.py`
+- 被誰 import：`experiments/flyhash/supplement.py`、`experiments/flyhash/supplement3.py`、`experiments/flyhash/supplement4.py`
 
 | 符號 | 種類 | 行 | 簽名 | 說明 |
 |---|---|---:|---|---|
@@ -293,9 +303,9 @@
 | `r8_probs` | function | 197 | (Xraw) | R8 sampling probability per pixel: proportional to its variance on the raw database. |
 | `save_w` | function | 203 | (group, seed, W) | （無說明） |
 | `run_a` | function | 208 | (group, seed, Xraw, rowsum, Xc, Xext, log=print) | Group A (R0 cells) or A8 (R8 cells): 7,840 cells at once; checkpoint m uses the first m. |
-| `run_growth` | function | 223 | (group, seed, Xraw, rowsum, Xc, Xext, log=print) | （無說明） |
-| `self_check` | function | 273 | (Xraw, rowsum, n=2000, m=256) | §4.4: (1) incremental top-k == from scratch, ties included, raw and normalised; |
-| `main` | function | 309 | () | （無說明） |
+| `run_growth` | function | 223 | (group, seed, Xraw, rowsum, Xc, Xext, log=print, W0=None, pool_sources=None, checkpoints=CHECKPOINTS) | W0 (§7.9): start from these cells instead of M0 R0 cells. Then activations are always |
+| `self_check` | function | 294 | (Xraw, rowsum, n=2000, m=256) | §4.4: (1) incremental top-k == from scratch, ties included, raw and normalised; |
+| `main` | function | 330 | () | （無說明） |
 
 ### `experiments/flyhash/report.py`
 
@@ -344,10 +354,10 @@
 
 ### `experiments/flyhash/supplement3.py`
 
-- 行數：168
+- 行數：173
 - 模組說明：Third round, README §7.8: per-cell normalisation (N) and data-dependent controls (S4).
 - import 誰（repo 內）：`experiments/flyhash/evaluate.py`、`experiments/flyhash/grow.py`、`experiments/flyhash/run_baseline.py`
-- 被誰 import：（無）
+- 被誰 import：`experiments/flyhash/supplement4.py`
 
 | 符號 | 種類 | 行 | 簽名 | 說明 |
 |---|---|---:|---|---|
@@ -355,13 +365,31 @@
 | `sparse_and_dense` | function | 39 | (W, Xraw, rowsum, sets, seed, norm, dense=True) | Top-8 tags and (optionally) the 96-cell dense code (activation > own mean when norm). |
 | `train_rows` | function | 56 | () | （無說明） |
 | `kmeans_templates` | function | 61 | (Xtr, m, seed) | m MiniBatchKMeans centres, each sparsified to its FANIN largest \|values\| as +-1. |
-| `itq` | function | 72 | (V, rng, iters=ITQ_ITERS) | ITQ (Gong & Lazebnik 2011): orthogonal R minimising \|\|sign(VR) - VR\|\|_F. Returns R, errors. |
-| `itq_codes` | function | 86 | (Xtr, Xc, Xq_c, seed) | （無說明） |
-| `check_itq` | function | 95 | (R, errs) | （無說明） |
-| `self_check` | function | 100 | () | （無說明） |
-| `data_stage` | function | 112 | (Xraw, rowsum, Xc, Xext) | （無說明） |
-| `grown_stage` | function | 139 | (Xraw, rowsum, Xc, Xext) | （無說明） |
-| `main` | function | 155 | () | （無說明） |
+| `sparsify` | function | 69 | (C) | Each row keeps its FANIN largest \|values\| as their sign (+-1); the rest are 0. |
+| `itq` | function | 77 | (V, rng, iters=ITQ_ITERS) | ITQ (Gong & Lazebnik 2011): orthogonal R minimising \|\|sign(VR) - VR\|\|_F. Returns R, errors. |
+| `itq_codes` | function | 91 | (Xtr, Xc, Xq_c, seed) | （無說明） |
+| `check_itq` | function | 100 | (R, errs) | （無說明） |
+| `self_check` | function | 105 | () | （無說明） |
+| `data_stage` | function | 117 | (Xraw, rowsum, Xc, Xext) | （無說明） |
+| `grown_stage` | function | 144 | (Xraw, rowsum, Xc, Xext) | （無說明） |
+| `main` | function | 160 | () | （無說明） |
+
+### `experiments/flyhash/supplement4.py`
+
+- 行數：135
+- 模組說明：Fourth round, README §7.9: start from a statistical model (k-means templates), then grow.
+- import 誰（repo 內）：`experiments/flyhash/grow.py`、`experiments/flyhash/supplement3.py`
+- 被誰 import：（無）
+
+| 符號 | 種類 | 行 | 簽名 | 說明 |
+|---|---|---:|---|---|
+| `competitive` | function | 31 | (X, rng, m=M0, epochs=3, eta=(0.05, 0.001), check=1000) | Winner-take-all competitive learning on unit vectors: only the template with the largest |
+| `w_path` | function | 51 | (kind, seed) | （無說明） |
+| `init_stage` | function | 55 | (seed) | （無說明） |
+| `grow_stage` | function | 71 | (group, seed) | （無說明） |
+| `summary_stage` | function | 84 | () | （無說明） |
+| `self_check` | function | 108 | () | （無說明） |
+| `main` | function | 117 | () | （無說明） |
 
 ### `src/bi3/__init__.py`
 

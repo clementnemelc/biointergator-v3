@@ -176,7 +176,7 @@ def checkpoint(m, W, idx, Xraw, rowsum, eq, e_truth, ext, seed, sources=None, f_
     Xq, rq, q_truth = ext
     rec["ext"] = score(hash_ranking(H, None, R, seed, Hq=topk_tags(topk_scratch(Xq, rq, W, stats=stats)[0])), q_truth)
     if sources is not None:
-        rec["sources"] = {s: sources.count(s) for s in ("R0", "R8", "R11", "R11_FN")}
+        rec["sources"] = {s: sources.count(s) for s in ("init", "R0", "R8", "R11", "R11_FN")}
     if f_rngs is not None:
         f_rand, f_fixed = f_rngs
         rec["F"] = score(hash_ranking(random_positive_tags(Xraw, rowsum, W, f_rand), eq, R, seed), e_truth)
@@ -220,22 +220,30 @@ def run_a(group, seed, Xraw, rowsum, Xc, Xext, log=print):
     return {"checkpoints": out}
 
 
-def run_growth(group, seed, Xraw, rowsum, Xc, Xext, log=print):
+def run_growth(group, seed, Xraw, rowsum, Xc, Xext, log=print, W0=None, pool_sources=None,
+               checkpoints=CHECKPOINTS):
+    """W0 (§7.9): start from these cells instead of M0 R0 cells. Then activations are always
+    normalised, a step accepts only candidates with dmap > 0 (at most b), and 3 steps in a row
+    with nothing accepted stop growth at m_stop (later checkpoints are left out)."""
     gq, g_truth, eq, e_truth, ext = setup(seed, Xc, Xext)
     R, d = g_truth.shape[1], Xraw.shape[1]
     rng_r0, rng = r0_stream(seed), np.random.default_rng([seed, 2])
     f_rngs = (np.random.default_rng([seed, 3]), np.random.default_rng([seed, 4])) if group == "E" else None
-    norm = group.endswith("_norm")
+    h = W0 is not None
+    norm = group.endswith("_norm") or h
+    pool_sources = pool_sources or GROUPS[group]
     ctx = {"Xraw": Xraw, "p8": r8_probs(Xraw)}
-    W = (rng_r0.random((M0, d)) < P).astype(np.float64)
-    sources = ["R0"] * M0
+    if h:
+        W, sources = W0.astype(np.float64), ["init"] * len(W0)
+    else:
+        W, sources = (rng_r0.random((M0, d)) < P).astype(np.float64), ["R0"] * M0
     mu, sd = cell_stats(activations(Xraw, rowsum, W))
     idx, val = topk_scratch(Xraw, rowsum, W, stats=(mu, sd) if norm else None)
-    m, steps, ckpts = M0, [], []
-    for cp in CHECKPOINTS:
-        while m < cp:
+    m, steps, ckpts, empty, m_stop = len(W), [], [], 0, None
+    for cp in checkpoints:
+        while m < cp and m_stop is None:
             b = min(math.ceil(m / 16), cp - m)
-            pool = split_pool(2 * b, GROUPS[group], rng)
+            pool = split_pool(2 * b, pool_sources, rng)
             sel = rng.choice(N_GROW_Q, N_SCORE_Q, replace=False)  # shared by every candidate this step
             q, tr, tie = gq[sel], g_truth[sel], int(rng.integers(2**31))
             base_pred = hash_ranking(topk_tags(idx), q, R, tie)
@@ -252,7 +260,13 @@ def run_growth(group, seed, Xraw, rowsum, Xc, Xext, log=print):
                 i2, _ = insert_cell(idx, val, a, m)
                 acts.append((a, st))
                 gains.append(mean_average_precision(hash_ranking(topk_tags(i2), q, R, tie), tr, "hits") - base)
-            for c in np.argsort(-np.array(gains), kind="stable")[:b]:  # greedy batch, no interactions
+            take = np.argsort(-np.array(gains), kind="stable")[:b]  # greedy batch, no interactions
+            if h:
+                take = [c for c in take if gains[c] > 0]
+                empty = 0 if take else empty + 1
+                if empty == 3:
+                    m_stop = m
+            for c in take:
                 w, s = cands[c]
                 idx, val = insert_cell(idx, val, acts[c][0], m)
                 W = np.vstack([W, w])
@@ -261,13 +275,20 @@ def run_growth(group, seed, Xraw, rowsum, Xc, Xext, log=print):
                 steps.append({"m": m + 1, "source": s, "dmap": float(gains[c]),
                               "exc": int((w > 0).sum()), "inh": int((w < 0).sum())})
                 m += 1
+        if m_stop is not None:
+            break
         ckpts.append(checkpoint(m, W, idx, Xraw, rowsum, eq, e_truth, ext, seed, sources, f_rngs,
                                 (mu, sd) if norm else None))
         log(f"{group} s{seed} m={m} mAP {ckpts[-1]['map']:.3f} p200 {ckpts[-1]['p200']:.3f} "
             f"syn {ckpts[-1]['exc'] + ckpts[-1]['inh']} {ckpts[-1]['sources']}")
     assert "D_FN" not in group or (W >= 0).all(), "D_FN grew an inhibitory synapse"
+    assert not h or all(st["dmap"] > 0 for st in steps), "§7.9: accepted a candidate with dmap <= 0"
     save_w(group, seed, W)
-    return {"checkpoints": ckpts, "steps": steps}
+    out = {"checkpoints": ckpts, "steps": steps, "m_stop": m_stop}
+    if m_stop is not None:
+        out["at_stop"] = checkpoint(m, W, idx, Xraw, rowsum, eq, e_truth, ext, seed, sources, None, (mu, sd))
+        log(f"{group} s{seed} stopped at m={m}: mAP {out['at_stop']['map']:.3f}")
+    return out
 
 
 def self_check(Xraw, rowsum, n=2000, m=256):

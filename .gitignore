@@ -35,6 +35,7 @@ experiments/flyhash/results/growth.json
 # FlyHash：投影矩陣 W 與逐步 log 不入 git；W 的 SHA-256 與重現方式記在 experiments/flyhash/flyhash_README.md §7.7
 experiments/flyhash/results/growth/W/
 experiments/flyhash/results/growth/logs/
+experiments/flyhash/results/growth/log4/
 experiments/flyhash/results/growth_s0.log
 experiments/flyhash/results/supplement.log
 experiments/flyhash/results/supplement3_data.log

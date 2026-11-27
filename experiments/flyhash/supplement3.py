@@ -63,6 +63,11 @@ def kmeans_templates(Xtr, m, seed):
     from sklearn.cluster import MiniBatchKMeans
     C = MiniBatchKMeans(n_clusters=m, n_init=1, batch_size=4096, max_iter=100,
                         random_state=int(np.random.default_rng([seed, 20]).integers(2**31))).fit(Xtr).cluster_centers_
+    return sparsify(C)
+
+
+def sparsify(C):
+    """Each row keeps its FANIN largest |values| as their sign (+-1); the rest are 0."""
     W = np.zeros_like(C)
     top = np.argpartition(-np.abs(C), FANIN, axis=1)[:, :FANIN]
     np.put_along_axis(W, top, np.sign(np.take_along_axis(C, top, 1)), 1)
