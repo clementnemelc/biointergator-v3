@@ -38,7 +38,7 @@
 |---|---|---|
 | `docs/NEURO_DIRECTIONS/D1_FLYHASH_RESULT.md` | active | D1 蕈狀體方向（FlyHash＋建構式生長）的先導實驗做完了嗎？結論是什麼、接下來怎麼走？ |
 | `docs/V3_GROWTH_RULES.md` | active | 把「13 條可以變成生長規則的想法」整理成可執行的工作順序：每條的依據、要長出什麼、限制、成本，以及最後用什麼量測它有沒有用。 |
-| `experiments/flyhash/flyhash_README.md` | active | D1 蕈狀體先導實驗要怎麼做：FlyHash 基線用什麼資料集與評估協定重現、建構式生長怎麼套進 Kenyon 細胞層、三天各做什麼、停損判準是什麼？ |
+| `experiments/flyhash/flyhash_README.md` | active | 建構式生長的 Kenyon 細胞層，能不能在等位元下勝過 FlyHash（Dasgupta 2017）與資料依賴的雜湊？附三天先導實驗的協定與停損、去留判準。 |
 
 ### 規範
 
@@ -216,6 +216,7 @@
 | `experiments/flyhash/flyhash_README.md` | `produced_by` | `experiments/flyhash/grow.py` |
 | `experiments/flyhash/flyhash_README.md` | `produced_by` | `experiments/flyhash/report.py` |
 | `experiments/flyhash/flyhash_README.md` | `produced_by` | `experiments/flyhash/run_baseline.py` |
+| `experiments/flyhash/flyhash_README.md` | `produced_by` | `experiments/flyhash/supplement.py` |
 | `experiments/flyhash/flyhash_README.md` | `produced_by` | `experiments/flyhash/supplement3.py` |
 
 ## 關係圖（status: active）

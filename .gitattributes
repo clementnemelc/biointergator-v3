@@ -1,0 +1,8 @@
+# 文字檔一律 LF（見 AGENTS.md 硬規則），不受各人 core.autocrlf 設定影響。
+* text=auto eol=lf
+
+# 二進位檔不做換行轉換
+*.png binary
+*.npz binary
+*.nwb binary
+*.pdf binary
