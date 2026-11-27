@@ -2,7 +2,7 @@
 
 # 筆記索引
 
-18 份筆記（active 18）、33 條筆記之間的邊、0 個孤立節點、2 條指向 `v2_import/` 的外部參考。
+19 份筆記（active 19）、35 條筆記之間的邊、0 個孤立節點、2 條指向 `v2_import/` 的外部參考。
 
 > 箭頭方向與 `templates/NOTE_RULES.md` 一致：從這份筆記指向它的依據。
 
@@ -38,6 +38,7 @@
 |---|---|---|
 | `docs/NEURO_DIRECTIONS/D1_FLYHASH_RESULT.md` | active | D1 蕈狀體方向（FlyHash＋建構式生長）的先導實驗做完了嗎？結論是什麼、接下來怎麼走？ |
 | `docs/V3_GROWTH_RULES.md` | active | 把「13 條可以變成生長規則的想法」整理成可執行的工作順序：每條的依據、要長出什麼、限制、成本，以及最後用什麼量測它有沒有用。 |
+| `experiments/flyhash/FLYHASH_RESULTS.md` | active | FlyHash 先導實驗每一輪做了什麼、為什麼做、怎麼分組、用什麼判準、得到什麼數字與結論？flyhash_README 的逐項閱讀版。 |
 | `experiments/flyhash/flyhash_README.md` | active | 建構式生長的 Kenyon 細胞層，能不能在等位元下勝過 FlyHash（Dasgupta 2017）與資料依賴的雜湊？附三天先導實驗的協定與停損、去留判準。 |
 
 ### 規範
@@ -125,7 +126,7 @@
 - type：結果報告｜status：active
 - 上游（`produced_by`）：（無）
 - 上游（`cites`）：`docs/V3_NEIGHBORS.md`、`docs/V3_NOTFOUND_HARDNESS.md`、`docs/V3_WHY_CONSTRUCTIVE.md`
-- 下游（誰 `cites` 它）：`docs/NEURO_DIRECTIONS/D1_MUSHROOM_BODY.md`、`docs/NEURO_DIRECTIONS/D3_MOTION_T4T5.md`、`experiments/flyhash/flyhash_README.md`
+- 下游（誰 `cites` 它）：`docs/NEURO_DIRECTIONS/D1_MUSHROOM_BODY.md`、`docs/NEURO_DIRECTIONS/D3_MOTION_T4T5.md`、`experiments/flyhash/FLYHASH_RESULTS.md`、`experiments/flyhash/flyhash_README.md`
 - 下游（它產生了誰）：（無）
 
 ### `docs/V3_INIT_GROWTH_LITREVIEW.md`
@@ -184,12 +185,20 @@
 - 下游（誰 `cites` 它）：`docs/V3_GROWTH_RULES.md`、`docs/V3_INIT_GROWTH_LITREVIEW.md`、`docs/V3_NEIGHBORS.md`、`docs/V3_NOTFOUND_HARDNESS.md`、`docs/V3_OVERVIEW.md`、`docs/V3_THRESHOLD_ADVANTAGE.md`
 - 下游（它產生了誰）：（無）
 
+### `experiments/flyhash/FLYHASH_RESULTS.md`
+
+- type：結果報告｜status：active
+- 上游（`produced_by`）：（無）
+- 上游（`cites`）：`docs/V3_GROWTH_RULES.md`、`experiments/flyhash/flyhash_README.md`
+- 下游（誰 `cites` 它）：（無）
+- 下游（它產生了誰）：（無）
+
 ### `experiments/flyhash/flyhash_README.md`
 
 - type：結果報告｜status：active
 - 上游（`produced_by`）：（無）
 - 上游（`cites`）：`docs/NEURO_DIRECTIONS/D1_MUSHROOM_BODY.md`、`docs/V3_GROWTH_RULES.md`
-- 下游（誰 `cites` 它）：`docs/NEURO_DIRECTIONS/D1_FLYHASH_RESULT.md`
+- 下游（誰 `cites` 它）：`docs/NEURO_DIRECTIONS/D1_FLYHASH_RESULT.md`、`experiments/flyhash/FLYHASH_RESULTS.md`
 - 下游（它產生了誰）：（無）
 
 ## 孤立節點
@@ -213,11 +222,13 @@
 
 | 來源筆記 | 欄位 | 目標 |
 |---|---|---|
+| `experiments/flyhash/FLYHASH_RESULTS.md` | `cites` | `templates/可刪_EXPERIMENT_RESULT_TEMPLATE.md` |
 | `experiments/flyhash/flyhash_README.md` | `produced_by` | `experiments/flyhash/grow.py` |
 | `experiments/flyhash/flyhash_README.md` | `produced_by` | `experiments/flyhash/report.py` |
 | `experiments/flyhash/flyhash_README.md` | `produced_by` | `experiments/flyhash/run_baseline.py` |
 | `experiments/flyhash/flyhash_README.md` | `produced_by` | `experiments/flyhash/supplement.py` |
 | `experiments/flyhash/flyhash_README.md` | `produced_by` | `experiments/flyhash/supplement3.py` |
+| `experiments/flyhash/flyhash_README.md` | `produced_by` | `experiments/flyhash/supplement4.py` |
 
 ## 關係圖（status: active）
 
@@ -240,11 +251,12 @@ graph LR
     n14["V3_THRESHOLD_ADVANTAGE"]
     n15["V3_V2_INVENTORY"]
     n16["V3_WHY_CONSTRUCTIVE"]
-    n17["flyhash_README"]
+    n17["FLYHASH_RESULTS"]
+    n18["flyhash_README"]
     n0 --> n13
     n1 --> n15
     n2 --> n3
-    n2 --> n17
+    n2 --> n18
     n3 --> n4
     n3 --> n9
     n4 --> n3
@@ -272,6 +284,8 @@ graph LR
     n14 --> n16
     n15 --> n8
     n15 --> n13
-    n17 --> n3
     n17 --> n9
+    n17 --> n18
+    n18 --> n3
+    n18 --> n9
 ```
