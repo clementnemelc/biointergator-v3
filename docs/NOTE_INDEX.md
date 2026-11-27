@@ -2,7 +2,7 @@
 
 # 筆記索引
 
-8 份筆記（active 8）、7 條筆記之間的邊、0 個孤立節點、2 條指向 `v2_import/` 的外部參考。
+9 份筆記（active 9）、8 條筆記之間的邊、0 個孤立節點、2 條指向 `v2_import/` 的外部參考。
 
 > 箭頭方向與 `templates/NOTE_RULES.md` 一致：從這份筆記指向它的依據。
 
@@ -24,12 +24,18 @@
 | `docs/V3_OVERVIEW.md` | active | v3 要做什麼？為了解決什麼問題？這個問題成立嗎？成立的依據是什麼？（2026-11-21 改版：轉向邊緣閉環 BCI） |
 | `docs/V3_WHY_CONSTRUCTIVE.md` | active | 「建構式生長演算法的搜索領域不在梯度下降／EDA 範圍內」這個主張是否成立？作為 v3「為什麼開發」的根基 |
 
+### 結果報告
+
+| 筆記 | status | purpose |
+|---|---|---|
+| `docs/NEURO_DIRECTIONS/D1_FLYHASH_RESULT.md` | active | D1 蕈狀體方向（FlyHash＋建構式生長）的先導實驗做完了嗎？結論是什麼、接下來怎麼走？ |
+| `experiments/flyhash/flyhash_README.md` | active | D1 蕈狀體先導實驗要怎麼做：FlyHash 基線用什麼資料集與評估協定重現、建構式生長怎麼套進 Kenyon 細胞層、三天各做什麼、停損判準是什麼？ |
+
 ### 規範
 
 | 筆記 | status | purpose |
 |---|---|---|
 | `AGENTS.md` | active | 給 agent 的入口：v3 是什麼、專案長什麼樣、開工前先讀哪兩份地圖、以及不能違反的硬規則。 |
-| `experiments/flyhash/flyhash_README.md` | active | D1 蕈狀體先導實驗要怎麼做：FlyHash 基線用什麼資料集與評估協定重現、建構式生長怎麼套進 Kenyon 細胞層、三天各做什麼、停損判準是什麼？ |
 
 ## 上下游
 
@@ -46,6 +52,14 @@
 - type：索引｜status：active
 - 上游（`produced_by`）：（無）
 - 上游（`cites`）：`docs/V3_V2_INVENTORY.md`
+- 下游（誰 `cites` 它）：（無）
+- 下游（它產生了誰）：（無）
+
+### `docs/NEURO_DIRECTIONS/D1_FLYHASH_RESULT.md`
+
+- type：結果報告｜status：active
+- 上游（`produced_by`）：（無）
+- 上游（`cites`）：`experiments/flyhash/flyhash_README.md`
 - 下游（誰 `cites` 它）：（無）
 - 下游（它產生了誰）：（無）
 
@@ -91,10 +105,10 @@
 
 ### `experiments/flyhash/flyhash_README.md`
 
-- type：規範｜status：active
+- type：結果報告｜status：active
 - 上游（`produced_by`）：（無）
 - 上游（`cites`）：（無）
-- 下游（誰 `cites` 它）：（無）
+- 下游（誰 `cites` 它）：`docs/NEURO_DIRECTIONS/D1_FLYHASH_RESULT.md`
 - 下游（它產生了誰）：（無）
 
 ## 孤立節點
@@ -129,6 +143,7 @@ lint 會把這些當成 ERROR；節錄於此方便一次修完：
 
 | 來源筆記 | 欄位 | 目標 |
 |---|---|---|
+| `docs/NEURO_DIRECTIONS/D1_FLYHASH_RESULT.md` | `cites` | `[[D1_MUSHROOM_BODY]]` |
 | `experiments/flyhash/flyhash_README.md` | `cites` | `[[D1_MUSHROOM_BODY]]` |
 | `experiments/flyhash/flyhash_README.md` | `cites` | `[[V3_GROWTH_RULES]]` |
 
@@ -138,17 +153,19 @@ lint 會把這些當成 ERROR；節錄於此方便一次修完：
 graph LR
     n0["AGENTS"]
     n1["DATA_README"]
-    n2["NOTEBOOK"]
-    n3["V3_INIT_GROWTH_LITREVIEW"]
-    n4["V3_OVERVIEW"]
-    n5["V3_V2_INVENTORY"]
-    n6["V3_WHY_CONSTRUCTIVE"]
-    n7["flyhash_README"]
-    n0 --> n4
-    n1 --> n5
-    n3 --> n6
-    n4 --> n3
-    n4 --> n6
-    n5 --> n2
+    n2["D1_FLYHASH_RESULT"]
+    n3["NOTEBOOK"]
+    n4["V3_INIT_GROWTH_LITREVIEW"]
+    n5["V3_OVERVIEW"]
+    n6["V3_V2_INVENTORY"]
+    n7["V3_WHY_CONSTRUCTIVE"]
+    n8["flyhash_README"]
+    n0 --> n5
+    n1 --> n6
+    n2 --> n8
+    n4 --> n7
     n5 --> n4
+    n5 --> n7
+    n6 --> n3
+    n6 --> n5
 ```
