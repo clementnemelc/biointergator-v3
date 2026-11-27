@@ -2,7 +2,7 @@
 
 # 程式碼地圖
 
-掃描 `src`、`tests`、`tools`、`experiments`；排除 `v2_import/`、`.tmp/`、`data/`。共 24 個 `.py`、169 個類別／函式。
+掃描 `src`、`tests`、`tools`、`experiments`；排除 `v2_import/`、`.tmp/`、`data/`。共 28 個 `.py`、212 個類別／函式。
 
 > 要找某個函式：先看下面的「警告」與「全專案符號索引」，再跳到「檔案明細」。
 
@@ -34,6 +34,10 @@
 | `experiments/flyhash/supplement.py` | 1 |
 | `experiments/flyhash/supplement3.py` | 7 |
 | `experiments/flyhash/supplement4.py` | 6 |
+| `experiments/olfaction/g2.py` | 3 |
+| `experiments/olfaction/olf.py` | 4 |
+| `experiments/olfaction/week1.py` | 3 |
+| `experiments/olfaction/week2.py` | 4 |
 
 ### 無法用 `ast` 解析的檔案
 
@@ -110,6 +114,49 @@
 | `summary_stage` | function | `experiments/flyhash/supplement4.py:84` | （無說明） |
 | `self_check` | function | `experiments/flyhash/supplement4.py:108` | （無說明） |
 | `main` | function | `experiments/flyhash/supplement4.py:117` | （無說明） |
+| `growth_data` | function | `experiments/olfaction/g2.py:30` | z-scored inputs and A-task labels for the readout-train (5 trials/odour) and scoring samples. |
+| `cell_act` | function | `experiments/olfaction/g2.py:47` | Activation of cell(s) c (rows, 0/1 over 24 inputs), z-scored on the training samples. |
+| `Base` | class | `experiments/olfaction/g2.py:54` | Active sets with k' = k_of(m + 1) over the current m cells, the k'-th value v and its |
+| `__init__` | method | `experiments/olfaction/g2.py:58` | （無說明） |
+| `kernel_with` | method | `experiments/olfaction/g2.py:72` | Kernel rows (all samples) x cols (train) after adding a cell with activations z. |
+| `ridge_correct` | function | `experiments/olfaction/g2.py:86` | （無說明） |
+| `run` | function | `experiments/olfaction/g2.py:91` | （無說明） |
+| `self_check` | function | `experiments/olfaction/g2.py:136` | Incremental kernel == kernel rebuilt from scratch, for several m (k' == k and k' == k + 1). |
+| `main` | function | `experiments/olfaction/g2.py:147` | （無說明） |
+| `k_of` | function | `experiments/olfaction/olf.py:27` | Active cells per sample: 5 % of m, at least 1 (README §3.6); k_of(2000) == TOPK. |
+| `top_k` | function | `experiments/olfaction/olf.py:32` | Binary mask of the k largest entries of each row. |
+| `rng` | function | `experiments/olfaction/olf.py:39` | （無說明） |
+| `build` | function | `experiments/olfaction/olf.py:44` | Pull the Hallem.2006.EN column out of the per-receptor DoOR files into one CSV. |
+| `load` | function | `experiments/olfaction/olf.py:64` | -> R (110 x 24 change from spontaneous, spikes/s), sfr (24,), names, classes, receptors. |
+| `trials` | function | `experiments/olfaction/olf.py:76` | (110, 40, 24) single-trial rates: Poisson(lambda T) / T, lambda = max(0, sfr + response). |
+| `odour_split` | function | `experiments/olfaction/olf.py:82` | New-odour split: 60 % train, 20 % growth scoring, 20 % test (66 / 22 / 22). |
+| `tasks` | function | `experiments/olfaction/olf.py:89` | (50, 110) bool odour labels for one task type. |
+| `random_wiring` | function | `experiments/olfaction/olf.py:111` | (m, n_in) 0/1, each cell picks FANIN distinct inputs (uniform, or with probabilities p). |
+| `core_mask` | function | `experiments/olfaction/olf.py:130` | （無說明） |
+| `g3_probs` | function | `experiments/olfaction/olf.py:134` | Sampling probabilities: core receptors share weight w, the rest 1, with w set (bisection |
+| `Expansion` | class | `experiments/olfaction/olf.py:153` | Inputs z-scored on the training samples, cells z-scored on the training samples, |
+| `__init__` | method | `experiments/olfaction/olf.py:157` | （無說明） |
+| `_act` | method | `experiments/olfaction/olf.py:163` | （無說明） |
+| `__call__` | method | `experiments/olfaction/olf.py:166` | （無說明） |
+| `Identity` | class | `experiments/olfaction/olf.py:170` | G0: receptors z-scored on the training samples, no expansion. |
+| `__init__` | method | `experiments/olfaction/olf.py:173` | （無說明） |
+| `__call__` | method | `experiments/olfaction/olf.py:176` | （無說明） |
+| `delta_rule` | function | `experiments/olfaction/olf.py:180` | Normalised LMS: w += eta * (y - w.f) * f / \|f\|^2, targets +-1, bias input 1. |
+| `predict` | function | `experiments/olfaction/olf.py:193` | （無說明） |
+| `balanced_accuracy` | function | `experiments/olfaction/olf.py:197` | Per task (column): mean of hit rate and correct-rejection rate. |
+| `samples` | function | `experiments/olfaction/olf.py:203` | Flatten (odour, trial) -> rows, and the odour index of each row. |
+| `fit_eval` | function | `experiments/olfaction/olf.py:210` | Train one readout per task on n_train trials/odour of train_odours, return balanced |
+| `self_check` | function | `experiments/olfaction/olf.py:220` | （無說明） |
+| `setup` | function | `experiments/olfaction/week1.py:23` | （無說明） |
+| `g1` | function | `experiments/olfaction/week1.py:29` | （無說明） |
+| `grid_seed` | function | `experiments/olfaction/week1.py:33` | Validation balanced accuracy of G1 for every (eta, epochs), A tasks, 5 trials/odour. |
+| `precheck_seed` | function | `experiments/olfaction/week1.py:50` | T2 separability on the training odours: fit trials 0-4, score trials 5-19, all 50 tasks. |
+| `floor_seed` | function | `experiments/olfaction/week1.py:57` | Main evaluation (5 trials/odour) for G1 and a second G1 with other random wiring. |
+| `main` | function | `experiments/olfaction/week1.py:73` | （無說明） |
+| `g2_wiring` | function | `experiments/olfaction/week2.py:23` | （無說明） |
+| `svm_eval` | function | `experiments/olfaction/week2.py:27` | （無說明） |
+| `eval_seed` | function | `experiments/olfaction/week2.py:40` | （無說明） |
+| `summary` | function | `experiments/olfaction/week2.py:72` | （無說明） |
 | `workdir` | function | `tests/conftest.py:32` | A fresh, empty, writable directory named after the test, inside the repo. |
 | `load_tool` | function | `tests/test_build_codemap.py:10` | Load tools/build_codemap.py by path, without touching sys.path. |
 | `line_of` | function | `tests/test_build_codemap.py:68` | 1-based line number of the line that starts with needle. |
@@ -225,6 +272,10 @@
 | `experiments/flyhash/supplement.py` | 84 | Second supplement round, README §7.7: S2 (activation scale of R0 vs R8 cells) and | 3 |
 | `experiments/flyhash/supplement3.py` | 173 | Third round, README §7.8: per-cell normalisation (N) and data-dependent controls (S4). | 12 |
 | `experiments/flyhash/supplement4.py` | 135 | Fourth round, README §7.9: start from a statistical model (k-means templates), then grow. | 7 |
+| `experiments/olfaction/g2.py` | 165 | G2: grow the expansion layer one cell at a time on one task type's A tasks (README §2.7, §3.6). | 9 |
+| `experiments/olfaction/olf.py` | 249 | Task predictability vs expansion-layer wiring (mushroom-body positive control), shared pieces. | 24 |
+| `experiments/olfaction/week1.py` | 100 | Week 1 (README §2.4, §2.5, task sheet 流程 6): delta-rule hyperparameters on G1 training | 6 |
+| `experiments/olfaction/week2.py` | 138 | Week 2: every group on every task type, 1 / 5 / 20 training trials per odour, and the | 4 |
 | `src/bi3/__init__.py` | 13 | bi3：v3 的成本比較研究骨架（資料、任務、建構式、基線、模型、成本、統計、EDA、報告）。 | 0 |
 | `src/bi3/baselines/__init__.py` | 1 | 基線：ridge/Wiener、Rb-q4、TreeLUT、Tsetlin、LAD、LogicNets/Brevitas。 | 0 |
 | `src/bi3/construct/__init__.py` | 1 | 建構式演算法：RCG 立方覆蓋、統計式結構初始化、殘差＋發火生長。 | 0 |
@@ -390,6 +441,89 @@
 | `summary_stage` | function | 84 | () | （無說明） |
 | `self_check` | function | 108 | () | （無說明） |
 | `main` | function | 117 | () | （無說明） |
+
+### `experiments/olfaction/g2.py`
+
+- 行數：165
+- 模組說明：G2: grow the expansion layer one cell at a time on one task type's A tasks (README §2.7, §3.6).
+- import 誰（repo 內）：`experiments/olfaction/olf.py`
+- 被誰 import：（無）
+
+| 符號 | 種類 | 行 | 簽名 | 說明 |
+|---|---|---:|---|---|
+| `growth_data` | function | 30 | (kind, seed) | z-scored inputs and A-task labels for the readout-train (5 trials/odour) and scoring samples. |
+| `cell_act` | function | 47 | (Za, Zs, c) | Activation of cell(s) c (rows, 0/1 over 24 inputs), z-scored on the training samples. |
+| `Base` | class | 54 |  | Active sets with k' = k_of(m + 1) over the current m cells, the k'-th value v and its |
+| 　└ `__init__` | method | 58 | (self, Aa, As) | （無說明） |
+| 　└ `kernel_with` | method | 72 | (self, z) | Kernel rows (all samples) x cols (train) after adding a cell with activations z. |
+| `ridge_correct` | function | 86 | (K, n, T, Ys) | （無說明） |
+| `run` | function | 91 | (kind, seed, log=print, m_max=M) | （無說明） |
+| `self_check` | function | 136 | () | Incremental kernel == kernel rebuilt from scratch, for several m (k' == k and k' == k + 1). |
+| `main` | function | 147 | () | （無說明） |
+
+### `experiments/olfaction/olf.py`
+
+- 行數：249
+- 模組說明：Task predictability vs expansion-layer wiring (mushroom-body positive control), shared pieces.
+- import 誰（repo 內）：（無）
+- 被誰 import：`experiments/olfaction/g2.py`、`experiments/olfaction/week1.py`、`experiments/olfaction/week2.py`
+
+| 符號 | 種類 | 行 | 簽名 | 說明 |
+|---|---|---:|---|---|
+| `k_of` | function | 27 | (m) | Active cells per sample: 5 % of m, at least 1 (README §3.6); k_of(2000) == TOPK. |
+| `top_k` | function | 32 | (A, k) | Binary mask of the k largest entries of each row. |
+| `rng` | function | 39 | (seed, purpose, *more) | （無說明） |
+| `build` | function | 44 | () | Pull the Hallem.2006.EN column out of the per-receptor DoOR files into one CSV. |
+| `load` | function | 64 | () | -> R (110 x 24 change from spontaneous, spikes/s), sfr (24,), names, classes, receptors. |
+| `trials` | function | 76 | (R, sfr, seed) | (110, 40, 24) single-trial rates: Poisson(lambda T) / T, lambda = max(0, sfr + response). |
+| `odour_split` | function | 82 | (seed, n=110) | New-odour split: 60 % train, 20 % growth scoring, 20 % test (66 / 22 / 22). |
+| `tasks` | function | 89 | (kind, seed, R, classes) | (50, 110) bool odour labels for one task type. |
+| `random_wiring` | function | 111 | (seed, purpose='wiring', m=M, n_in=24, p=None) | (m, n_in) 0/1, each cell picks FANIN distinct inputs (uniform, or with probabilities p). |
+| `core_mask` | function | 130 | (receptors) | （無說明） |
+| `g3_probs` | function | 134 | (receptors, n=20000) | Sampling probabilities: core receptors share weight w, the rest 1, with w set (bisection |
+| `Expansion` | class | 153 |  | Inputs z-scored on the training samples, cells z-scored on the training samples, |
+| 　└ `__init__` | method | 157 | (self, W, Xtrain) | （無說明） |
+| 　└ `_act` | method | 163 | (self, X) | （無說明） |
+| 　└ `__call__` | method | 166 | (self, X) | （無說明） |
+| `Identity` | class | 170 |  | G0: receptors z-scored on the training samples, no expansion. |
+| 　└ `__init__` | method | 173 | (self, Xtrain) | （無說明） |
+| 　└ `__call__` | method | 176 | (self, X) | （無說明） |
+| `delta_rule` | function | 180 | (F, Y, eta, epochs, g) | Normalised LMS: w += eta * (y - w.f) * f / \|f\|^2, targets +-1, bias input 1. |
+| `predict` | function | 193 | (Wt, F) | （無說明） |
+| `balanced_accuracy` | function | 197 | (P, Y) | Per task (column): mean of hit rate and correct-rejection rate. |
+| `samples` | function | 203 | (Xtr, odours, trial_idx) | Flatten (odour, trial) -> rows, and the odour index of each row. |
+| `fit_eval` | function | 210 | (make_layer, Xtr, Y, train_odours, n_train, test_odours, test_trials, eta, epochs, g) | Train one readout per task on n_train trials/odour of train_odours, return balanced |
+| `self_check` | function | 220 | () | （無說明） |
+
+### `experiments/olfaction/week1.py`
+
+- 行數：100
+- 模組說明：Week 1 (README §2.4, §2.5, task sheet 流程 6): delta-rule hyperparameters on G1 training
+- import 誰（repo 內）：`experiments/olfaction/olf.py`
+- 被誰 import：（無）
+
+| 符號 | 種類 | 行 | 簽名 | 說明 |
+|---|---|---:|---|---|
+| `setup` | function | 23 | (seed) | （無說明） |
+| `g1` | function | 29 | (W) | （無說明） |
+| `grid_seed` | function | 33 | (seed) | Validation balanced accuracy of G1 for every (eta, epochs), A tasks, 5 trials/odour. |
+| `precheck_seed` | function | 50 | (seed, eta, ep) | T2 separability on the training odours: fit trials 0-4, score trials 5-19, all 50 tasks. |
+| `floor_seed` | function | 57 | (seed, eta, ep) | Main evaluation (5 trials/odour) for G1 and a second G1 with other random wiring. |
+| `main` | function | 73 | () | （無說明） |
+
+### `experiments/olfaction/week2.py`
+
+- 行數：138
+- 模組說明：Week 2: every group on every task type, 1 / 5 / 20 training trials per odour, and the
+- import 誰（repo 內）：`experiments/olfaction/olf.py`
+- 被誰 import：（無）
+
+| 符號 | 種類 | 行 | 簽名 | 說明 |
+|---|---|---:|---|---|
+| `g2_wiring` | function | 23 | (kind, seed) | （無說明） |
+| `svm_eval` | function | 27 | (Xt, Y, train_od, n, test_od, test_trials) | （無說明） |
+| `eval_seed` | function | 40 | (seed) | （無說明） |
+| `summary` | function | 72 | () | （無說明） |
 
 ### `src/bi3/__init__.py`
 

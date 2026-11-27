@@ -40,3 +40,6 @@ experiments/flyhash/results/growth_s0.log
 experiments/flyhash/results/supplement.log
 experiments/flyhash/results/supplement3_data.log
 experiments/flyhash/results/supplement3_grown.log
+experiments/olfaction/results/g2/log/
+experiments/olfaction/results/week2/log/
+experiments/olfaction/results/g2/W/
