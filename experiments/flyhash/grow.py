@@ -1,6 +1,6 @@
 """Day-2/3 constructive growth of the Kenyon-cell layer (README §4).
 
-Usage:  python grow.py --group {A,A8,B,C,D,E,D_FN} --seed 0
+Usage:  python grow.py --group {A,A8,B,C,D,E,D_FN,C_norm,D_norm,D_FN_norm,E_norm} --seed 0
         python grow.py --check          # the two self-checks of §4.4 only
 Group A8 is group A with every cell sampled like R8 (probability proportional to
 pixel variance). Group F is not grown: it is group E's network evaluated without
@@ -18,6 +18,12 @@ Activations are computed exactly: d * (x - mean(x)) @ w from the raw integer
 pixels in float64, so every product and sum is an integer below 2**53 and the
 incremental top-k equals the from-scratch top-k bit for bit. Ties between equal
 activations go to the lower cell index (§4.4).
+
+Groups <G>_norm (README §7.8) grow like <G> but rank cells by their normalised
+activation (a - mu_c) / max(sigma_c, 1e-8), with mu_c and sigma_c taken over the
+10,000 database points; outside-database queries reuse the database statistics.
+The statistics of a cell are computed once, the same way for a new candidate and
+for a whole matrix (cell_stats), so incremental top-k still equals from-scratch.
 """
 from __future__ import annotations
 
@@ -40,6 +46,7 @@ N_GROW_Q, N_EVAL_Q, N_SCORE_Q = 1000, 1000, 200
 N_EXT = 60_000  # MNIST rows from here on are the official test set
 GROUPS = {"B": ("R0",), "C": ("R0", "R8"), "D": ("R0", "R11"), "E": ("R0", "R8", "R11"),
           "D_FN": ("R0", "R11_FN")}  # D_FN: §7.7 S3, R11 without inhibitory synapses
+GROUPS.update({f"{g}_norm": GROUPS[g] for g in ("C", "D", "D_FN", "E")})  # §7.8 N
 RESULTS = HERE / "results" / "growth"
 
 
@@ -56,11 +63,20 @@ def activations(Xraw, rowsum, W):
     return Xraw.shape[1] * (Xraw @ W.T) - rowsum[:, None] * W.sum(1)[None, :]
 
 
-def topk_scratch(Xraw, rowsum, W, chunk=1000):
-    """Top-K cells per point, sorted by (-activation, cell index)."""
+def cell_stats(A):
+    """Per-cell (column) mean and max(std, 1e-8) of activations A (points x cells).
+    Rows of a contiguous transpose, so one column gives the same bits alone or in a matrix."""
+    At = np.ascontiguousarray(A.T)
+    return At.mean(1), np.maximum(At.std(1), 1e-8)
+
+
+def topk_scratch(Xraw, rowsum, W, chunk=1000, stats=None):
+    """Top-K cells per point, sorted by (-activation, cell index); stats = (mu, sd) normalises."""
     idx, val = np.empty((len(Xraw), K), np.int64), np.empty((len(Xraw), K))
     for s in range(0, len(Xraw), chunk):
         A = activations(Xraw[s:s + chunk], rowsum[s:s + chunk], W)
+        if stats is not None:
+            A = (A - stats[0]) / stats[1]
         o = np.argsort(-A, axis=1, kind="stable")[:, :K]
         idx[s:s + chunk], val[s:s + chunk] = o, np.take_along_axis(A, o, 1)
     return idx, val
@@ -153,12 +169,12 @@ def score(pred, truth):
     return {"map": mean_average_precision(pred, truth, "hits"), "p200": precision_at_R(pred, truth)}
 
 
-def checkpoint(m, W, idx, Xraw, rowsum, eq, e_truth, ext, seed, sources=None, f_rngs=None):
+def checkpoint(m, W, idx, Xraw, rowsum, eq, e_truth, ext, seed, sources=None, f_rngs=None, stats=None):
     R, H = e_truth.shape[1], topk_tags(idx)
     exc, inh = int((W > 0).sum()), int((W < 0).sum())
     rec = {"m": m, "exc": exc, "inh": inh, "cost": exc + inh + m, **score(hash_ranking(H, eq, R, seed), e_truth)}
     Xq, rq, q_truth = ext
-    rec["ext"] = score(hash_ranking(H, None, R, seed, Hq=topk_tags(topk_scratch(Xq, rq, W)[0])), q_truth)
+    rec["ext"] = score(hash_ranking(H, None, R, seed, Hq=topk_tags(topk_scratch(Xq, rq, W, stats=stats)[0])), q_truth)
     if sources is not None:
         rec["sources"] = {s: sources.count(s) for s in ("R0", "R8", "R11", "R11_FN")}
     if f_rngs is not None:
@@ -209,10 +225,12 @@ def run_growth(group, seed, Xraw, rowsum, Xc, Xext, log=print):
     R, d = g_truth.shape[1], Xraw.shape[1]
     rng_r0, rng = r0_stream(seed), np.random.default_rng([seed, 2])
     f_rngs = (np.random.default_rng([seed, 3]), np.random.default_rng([seed, 4])) if group == "E" else None
+    norm = group.endswith("_norm")
     ctx = {"Xraw": Xraw, "p8": r8_probs(Xraw)}
     W = (rng_r0.random((M0, d)) < P).astype(np.float64)
     sources = ["R0"] * M0
-    idx, val = topk_scratch(Xraw, rowsum, W)
+    mu, sd = cell_stats(activations(Xraw, rowsum, W))
+    idx, val = topk_scratch(Xraw, rowsum, W, stats=(mu, sd) if norm else None)
     m, steps, ckpts = M0, [], []
     for cp in CHECKPOINTS:
         while m < cp:
@@ -228,29 +246,34 @@ def run_growth(group, seed, Xraw, rowsum, Xc, Xext, log=print):
                      for w in propose(s, int(n), rng_r0 if s == "R0" else rng, ctx)]
             acts, gains = [], []
             for w, _ in cands:
-                a = activations(Xraw, rowsum, w[None])[:, 0]
+                a = activations(Xraw, rowsum, w[None])
+                st = cell_stats(a)
+                a = ((a - st[0]) / st[1] if norm else a)[:, 0]
                 i2, _ = insert_cell(idx, val, a, m)
-                acts.append(a)
+                acts.append((a, st))
                 gains.append(mean_average_precision(hash_ranking(topk_tags(i2), q, R, tie), tr, "hits") - base)
             for c in np.argsort(-np.array(gains), kind="stable")[:b]:  # greedy batch, no interactions
                 w, s = cands[c]
-                idx, val = insert_cell(idx, val, acts[c], m)
+                idx, val = insert_cell(idx, val, acts[c][0], m)
                 W = np.vstack([W, w])
+                mu, sd = np.append(mu, acts[c][1][0]), np.append(sd, acts[c][1][1])
                 sources.append(s)
                 steps.append({"m": m + 1, "source": s, "dmap": float(gains[c]),
                               "exc": int((w > 0).sum()), "inh": int((w < 0).sum())})
                 m += 1
-        ckpts.append(checkpoint(m, W, idx, Xraw, rowsum, eq, e_truth, ext, seed, sources, f_rngs))
+        ckpts.append(checkpoint(m, W, idx, Xraw, rowsum, eq, e_truth, ext, seed, sources, f_rngs,
+                                (mu, sd) if norm else None))
         log(f"{group} s{seed} m={m} mAP {ckpts[-1]['map']:.3f} p200 {ckpts[-1]['p200']:.3f} "
             f"syn {ckpts[-1]['exc'] + ckpts[-1]['inh']} {ckpts[-1]['sources']}")
-    assert group != "D_FN" or (W >= 0).all(), "D_FN grew an inhibitory synapse"
+    assert "D_FN" not in group or (W >= 0).all(), "D_FN grew an inhibitory synapse"
     save_w(group, seed, W)
     return {"checkpoints": ckpts, "steps": steps}
 
 
 def self_check(Xraw, rowsum, n=2000, m=256):
-    """§4.4: (1) incremental top-k == from scratch, ties included;
-    (2) one R0 proposal per step, always accepted, rebuilds group A's first m cells."""
+    """§4.4: (1) incremental top-k == from scratch, ties included, raw and normalised;
+    (2) one R0 proposal per step, always accepted, rebuilds group A's first m cells;
+    (3) §7.8: normalised activations have mean ~0 and std ~1 per cell on the database."""
     X, s = Xraw[:n], rowsum[:n]
     W = np.random.default_rng(0).choice([-1.0, 0.0, 1.0], p=[0.05, 0.9, 0.05], size=(60, Xraw.shape[1]))
     W[30:] = W[:30]  # twins tie exactly on every point; the older twin must always win
@@ -258,6 +281,19 @@ def self_check(Xraw, rowsum, n=2000, m=256):
     for j in range(K, len(W)):  # compare after every insert: later cells can hide a wrong tie
         idx, val = insert_cell(idx, val, activations(X, s, W[j:j + 1])[:, 0], j)
         assert np.array_equal(idx, topk_scratch(X, s, W[:j + 1])[0]), f"incremental != scratch at cell {j}"
+    st = cell_stats(activations(X, s, W[:K]))
+    idx, val = topk_scratch(X, s, W[:K], stats=st)
+    for j in range(K, len(W)):
+        a = activations(X, s, W[j:j + 1])
+        sj = cell_stats(a)
+        st = (np.append(st[0], sj[0]), np.append(st[1], sj[1]))
+        idx, val = insert_cell(idx, val, ((a - sj[0]) / sj[1])[:, 0], j)
+        assert np.array_equal(idx, topk_scratch(X, s, W[:j + 1], stats=st)[0]), f"normalised incremental != scratch at {j}"
+    Wp = W[np.abs(W).sum(1) > 0]
+    A = activations(X, s, Wp)
+    mu, sd = cell_stats(A)
+    Z = (A - mu) / sd
+    assert np.abs(Z.mean(0)).max() < 1e-6 and np.abs(Z.std(0) - 1).max() < 1e-6, "normalisation is off"
     rng = r0_stream(7)
     G = (rng.random((M0, Xraw.shape[1])) < P).astype(np.float64)
     idx, val = topk_scratch(X, s, G)

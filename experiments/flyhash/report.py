@@ -3,9 +3,10 @@
 Usage:  python report.py
 Reads results/growth/<group>_s<seed>.json; writes results/growth.json (all runs),
 results/growth_summary.json (per-group means) and results/curves.png, and prints
-the §7.4 table and the outside-database query table as Markdown. Groups F (per-point
-random tags, near chance) and D_FN are in the tables but not in the plot: 8
-categorical colours at most. F codes appear in the left panel only.
+the §7.4 table and the outside-database query table as Markdown. Group K (k-means
+templates, §7.8) comes from results/supplement3_data.json. The plot holds 8
+categorical colours at most, so F, F_sign, F_val, C_norm, D_norm and D_FN(_norm)
+are in the tables only.
 """
 from __future__ import annotations
 
@@ -22,15 +23,19 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 RES = HERE / "results"
 M_A, M_MAX, MARGIN = 7840, 3920, 0.02
-GROUPS = ["A", "A8", "B", "C", "D", "D_FN", "E", "F", "F_sign", "F_val"]
-PLOTTED = [g for g in GROUPS if g not in ("F", "D_FN")]
+GROUPS = ["A", "A8", "B", "C", "D", "D_FN", "E", "F", "F_sign", "F_val",
+          "C_norm", "D_norm", "D_FN_norm", "E_norm", "K"]
+PLOTTED = ["A", "B", "C", "D", "E", "E_norm", "A8", "K"]  # validated slot order
+FANIN = 78
 # fixed slot per entity, so a group keeps its colour across versions of the figure
 COLORS = {"A": "#2a78d6", "B": "#eb6834", "C": "#1baf7a", "D": "#eda100", "E": "#e87ba4",
-          "F_sign": "#008300", "A8": "#6250d6", "F_val": "#e34948"}
+          "E_norm": "#008300", "A8": "#6250d6", "K": "#e34948"}
 MARKERS = dict(zip(PLOTTED, "oPsD^vxX"))
 LABELS = {"A": "A 原版 FlyHash", "A8": "A8 全部 R8 取樣", "B": "B 隨機逐步加", "C": "C ＋敏感度 R8（與 A 重合）",
           "D": "D ＋Upstart R11", "D_FN": "D_FN R11 只留假陰性細胞", "E": "E 全開", "F": "F 每點隨機挑 k 個",
-          "F_sign": "F_sign 固定 k 個、取正負號", "F_val": "F_val 固定 k 個、保留活化值"}
+          "F_sign": "F_sign 固定 k 個、取正負號", "F_val": "F_val 固定 k 個、保留活化值",
+          "C_norm": "C_norm", "D_norm": "D_norm", "D_FN_norm": "D_FN_norm", "E_norm": "E_norm 全開＋正規化",
+          "K": "K k-means 模板（資料依賴）"}
 F_KEYS = ("F", "F_sign", "F_val")
 
 
@@ -44,6 +49,13 @@ def load_runs():
             for f in F_KEYS:
                 if all(f in c for c in r["checkpoints"]):
                     runs[(f, s)] = {"checkpoints": [{**c, **c[f]} for c in r["checkpoints"]]}
+    kpath = RES / "supplement3_data.json"
+    if kpath.exists():
+        # shortcut: K's +1/-1 split is not recorded, so exc holds all FANIN * m synapses and inh = 0
+        for s, ms in json.loads(kpath.read_text(encoding="utf-8"))["K"].items():
+            runs[("K", int(s))] = {"checkpoints": [
+                {"m": int(m), "exc": FANIN * int(m), "inh": 0, "cost": (FANIN + 1) * int(m), **r["topk"]}
+                for m, r in ms.items()]}
     return runs
 
 
@@ -133,14 +145,14 @@ def plot(cv, summary, path):
     xs = [("m", "Kenyon 細胞數 m"), ("syn", "突觸數（非零權重）"), ("cost", "推論成本（突觸加法＋m）")]
     for ax, (key, xlabel) in zip(axes, xs):
         for g in PLOTTED:
-            if g not in cv or (g.startswith("F") and key != "m"):
-                continue  # F codes use 8 cells, not E's synapses: their cost x-position is meaningless
+            if g not in cv:
+                continue
             pts = cv[g]
             x = np.array([p[0] if key == "m" else p[1][key][0] for p in pts], float)
             y = np.array([100 * p[1]["map"][0] for p in pts])
             e = np.array([100 * p[1]["map"][1] for p in pts])
             ax.plot(x, y, color=COLORS[g], marker=MARKERS[g], ms=6, lw=2,
-                    ls="--" if g.startswith("F") else "-", label=LABELS[g])
+                    ls="--" if g in ("K", "E_norm") else "-", label=LABELS[g])
             ax.fill_between(x, y - e, y + e, color=COLORS[g], alpha=0.12, lw=0)
         ax.axhline(100 * summary["threshold"], color="#888780", lw=1, ls=":")
         ax.set_xscale("log")
@@ -149,7 +161,7 @@ def plot(cv, summary, path):
         for side in ("top", "right"):
             ax.spines[side].set_visible(False)
     axes[0].axvline(M_MAX, color="#888780", lw=1, ls=":")
-    axes[0].text(M_MAX * 0.93, 76, "m = 3,920（組 A 的 50%）", color="#5f5e5a", fontsize=9, ha="right")
+    axes[0].text(M_MAX * 0.93, 34, "m = 3,920（組 A 的 50%）", color="#5f5e5a", fontsize=9, ha="right")
     axes[2].text(axes[2].get_xlim()[1], 100 * summary["threshold"] - 3.2,
                  f"非劣門檻 {100 * summary['threshold']:.1f}%", color="#5f5e5a", fontsize=9, ha="right")
     axes[0].set_ylabel("mAP（%，k = 8，評估查詢；平均 ± 標準差）")
