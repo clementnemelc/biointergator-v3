@@ -2,7 +2,7 @@
 
 # 程式碼地圖
 
-掃描 `src`、`tests`、`tools`、`experiments`；排除 `v2_import/`、`.tmp/`、`data/`。共 28 個 `.py`、212 個類別／函式。
+掃描 `src`、`tests`、`tools`、`experiments`；排除 `v2_import/`、`.tmp/`、`data/`。共 30 個 `.py`、220 個類別／函式。
 
 > 要找某個函式：先看下面的「警告」與「全專案符號索引」，再跳到「檔案明細」。
 
@@ -34,6 +34,8 @@
 | `experiments/flyhash/supplement.py` | 1 |
 | `experiments/flyhash/supplement3.py` | 7 |
 | `experiments/flyhash/supplement4.py` | 6 |
+| `experiments/olfaction/evalf.py` | 2 |
+| `experiments/olfaction/f.py` | 3 |
 | `experiments/olfaction/g2.py` | 3 |
 | `experiments/olfaction/olf.py` | 4 |
 | `experiments/olfaction/week1.py` | 3 |
@@ -114,6 +116,14 @@
 | `summary_stage` | function | `experiments/flyhash/supplement4.py:84` | （無說明） |
 | `self_check` | function | `experiments/flyhash/supplement4.py:108` | （無說明） |
 | `main` | function | `experiments/flyhash/supplement4.py:117` | （無說明） |
+| `eval_seed` | function | `experiments/olfaction/evalf.py:24` | （無說明） |
+| `summary` | function | `experiments/olfaction/evalf.py:55` | （無說明） |
+| `pr_from_kernel` | function | `experiments/olfaction/f.py:28` | Participation ratio from the (uncentred) Gram matrix H H^T of the samples. |
+| `pr_direct` | function | `experiments/olfaction/f.py:36` | （無說明） |
+| `candidates` | function | `experiments/olfaction/f.py:41` | 8 uniform random cells, 8 wired to the 6 largest inputs of a chosen training sample. |
+| `grow` | function | `experiments/olfaction/f.py:54` | data = growth_data(kind, seed). F1 reads only data[0] (training inputs) — its labels are never touched. |
+| `self_check` | function | `experiments/olfaction/f.py:93` | （無說明） |
+| `main` | function | `experiments/olfaction/f.py:115` | （無說明） |
 | `growth_data` | function | `experiments/olfaction/g2.py:30` | z-scored inputs and A-task labels for the readout-train (5 trials/odour) and scoring samples. |
 | `cell_act` | function | `experiments/olfaction/g2.py:47` | Activation of cell(s) c (rows, 0/1 over 24 inputs), z-scored on the training samples. |
 | `Base` | class | `experiments/olfaction/g2.py:54` | Active sets with k' = k_of(m + 1) over the current m cells, the k'-th value v and its |
@@ -272,6 +282,8 @@
 | `experiments/flyhash/supplement.py` | 84 | Second supplement round, README §7.7: S2 (activation scale of R0 vs R8 cells) and | 3 |
 | `experiments/flyhash/supplement3.py` | 173 | Third round, README §7.8: per-cell normalisation (N) and data-dependent controls (S4). | 12 |
 | `experiments/flyhash/supplement4.py` | 135 | Fourth round, README §7.9: start from a statistical model (k-means templates), then grow. | 7 |
+| `experiments/olfaction/evalf.py` | 114 | Follow-up F evaluation: every group at every checkpoint, every task type, 1 / 5 / 20 trials. | 2 |
+| `experiments/olfaction/f.py` | 135 | Follow-up F (README §5): grow to fixed checkpoints with no stopping rule. | 6 |
 | `experiments/olfaction/g2.py` | 165 | G2: grow the expansion layer one cell at a time on one task type's A tasks (README §2.7, §3.6). | 9 |
 | `experiments/olfaction/olf.py` | 249 | Task predictability vs expansion-layer wiring (mushroom-body positive control), shared pieces. | 24 |
 | `experiments/olfaction/week1.py` | 100 | Week 1 (README §2.4, §2.5, task sheet 流程 6): delta-rule hyperparameters on G1 training | 6 |
@@ -442,12 +454,40 @@
 | `self_check` | function | 108 | () | （無說明） |
 | `main` | function | 117 | () | （無說明） |
 
+### `experiments/olfaction/evalf.py`
+
+- 行數：114
+- 模組說明：Follow-up F evaluation: every group at every checkpoint, every task type, 1 / 5 / 20 trials.
+- import 誰（repo 內）：`experiments/olfaction/f.py`、`experiments/olfaction/olf.py`
+- 被誰 import：（無）
+
+| 符號 | 種類 | 行 | 簽名 | 說明 |
+|---|---|---:|---|---|
+| `eval_seed` | function | 24 | (seed, m_max) | （無說明） |
+| `summary` | function | 55 | (m_max) | （無說明） |
+
+### `experiments/olfaction/f.py`
+
+- 行數：135
+- 模組說明：Follow-up F (README §5): grow to fixed checkpoints with no stopping rule.
+- import 誰（repo 內）：`experiments/olfaction/g2.py`、`experiments/olfaction/olf.py`
+- 被誰 import：`experiments/olfaction/evalf.py`
+
+| 符號 | 種類 | 行 | 簽名 | 說明 |
+|---|---|---:|---|---|
+| `pr_from_kernel` | function | 28 | (K) | Participation ratio from the (uncentred) Gram matrix H H^T of the samples. |
+| `pr_direct` | function | 36 | (H) | （無說明） |
+| `candidates` | function | 41 | (g, Za, err_rows) | 8 uniform random cells, 8 wired to the 6 largest inputs of a chosen training sample. |
+| `grow` | function | 54 | (group, seed, data, m_max, log=print) | data = growth_data(kind, seed). F1 reads only data[0] (training inputs) — its labels are never touched. |
+| `self_check` | function | 93 | () | （無說明） |
+| `main` | function | 115 | () | （無說明） |
+
 ### `experiments/olfaction/g2.py`
 
 - 行數：165
 - 模組說明：G2: grow the expansion layer one cell at a time on one task type's A tasks (README §2.7, §3.6).
 - import 誰（repo 內）：`experiments/olfaction/olf.py`
-- 被誰 import：（無）
+- 被誰 import：`experiments/olfaction/f.py`
 
 | 符號 | 種類 | 行 | 簽名 | 說明 |
 |---|---|---:|---|---|
@@ -466,7 +506,7 @@
 - 行數：249
 - 模組說明：Task predictability vs expansion-layer wiring (mushroom-body positive control), shared pieces.
 - import 誰（repo 內）：（無）
-- 被誰 import：`experiments/olfaction/g2.py`、`experiments/olfaction/week1.py`、`experiments/olfaction/week2.py`
+- 被誰 import：`experiments/olfaction/evalf.py`、`experiments/olfaction/f.py`、`experiments/olfaction/g2.py`、`experiments/olfaction/week1.py`、`experiments/olfaction/week2.py`
 
 | 符號 | 種類 | 行 | 簽名 | 說明 |
 |---|---|---:|---|---|

@@ -2,7 +2,7 @@
 
 # 筆記索引
 
-20 份筆記（active 20）、37 條筆記之間的邊、0 個孤立節點、2 條指向 `v2_import/` 的外部參考。
+21 份筆記（active 21）、38 條筆記之間的邊、0 個孤立節點、2 條指向 `v2_import/` 的外部參考。
 
 > 箭頭方向與 `templates/NOTE_RULES.md` 一致：從這份筆記指向它的依據。
 
@@ -40,6 +40,7 @@
 | `docs/V3_GROWTH_RULES.md` | active | 把「13 條可以變成生長規則的想法」整理成可執行的工作順序：每條的依據、要長出什麼、限制、成本，以及最後用什麼量測它有沒有用。 |
 | `experiments/flyhash/FLYHASH_RESULTS.md` | active | FlyHash 先導實驗每一輪做了什麼、為什麼做、怎麼分組、用什麼判準、得到什麼數字與結論？flyhash_README 的逐項閱讀版。 |
 | `experiments/flyhash/flyhash_README.md` | active | 建構式生長的 Kenyon 細胞層，能不能在等位元下勝過 FlyHash（Dasgupta 2017）與資料依賴的雜湊？附三天先導實驗的協定與停損、去留判準。 |
+| `experiments/olfaction/OLFACTION_RESULTS.md` | active | 嗅覺擴張層實驗（任務可預測性與接線）每一步做了什麼、怎麼分組、用什麼判準、得到什麼數字與結論？olfaction_README 的逐項閱讀版。 |
 | `experiments/olfaction/olfaction_README.md` | active | 擴張層的接線該依資料長出來還是隨機？用果蠅嗅覺受體資料，檢驗「答案取決於任務能否預知、是否線性」，作為小腦、齒狀回之前的正對照。 |
 
 ### 規範
@@ -202,12 +203,20 @@
 - 下游（誰 `cites` 它）：`docs/NEURO_DIRECTIONS/D1_FLYHASH_RESULT.md`、`experiments/flyhash/FLYHASH_RESULTS.md`、`experiments/olfaction/olfaction_README.md`
 - 下游（它產生了誰）：（無）
 
+### `experiments/olfaction/OLFACTION_RESULTS.md`
+
+- type：結果報告｜status：active
+- 上游（`produced_by`）：（無）
+- 上游（`cites`）：`experiments/olfaction/olfaction_README.md`
+- 下游（誰 `cites` 它）：（無）
+- 下游（它產生了誰）：（無）
+
 ### `experiments/olfaction/olfaction_README.md`
 
 - type：結果報告｜status：active
 - 上游（`produced_by`）：（無）
 - 上游（`cites`）：`docs/NEURO_DIRECTIONS/D1_MUSHROOM_BODY.md`、`experiments/flyhash/flyhash_README.md`
-- 下游（誰 `cites` 它）：（無）
+- 下游（誰 `cites` 它）：`experiments/olfaction/OLFACTION_RESULTS.md`
 - 下游（它產生了誰）：（無）
 
 ## 孤立節點
@@ -238,6 +247,9 @@
 | `experiments/flyhash/flyhash_README.md` | `produced_by` | `experiments/flyhash/supplement.py` |
 | `experiments/flyhash/flyhash_README.md` | `produced_by` | `experiments/flyhash/supplement3.py` |
 | `experiments/flyhash/flyhash_README.md` | `produced_by` | `experiments/flyhash/supplement4.py` |
+| `experiments/olfaction/OLFACTION_RESULTS.md` | `cites` | `templates/可刪_EXPERIMENT_RESULT_TEMPLATE.md` |
+| `experiments/olfaction/olfaction_README.md` | `produced_by` | `experiments/olfaction/evalf.py` |
+| `experiments/olfaction/olfaction_README.md` | `produced_by` | `experiments/olfaction/f.py` |
 | `experiments/olfaction/olfaction_README.md` | `produced_by` | `experiments/olfaction/g2.py` |
 | `experiments/olfaction/olfaction_README.md` | `produced_by` | `experiments/olfaction/olf.py` |
 | `experiments/olfaction/olfaction_README.md` | `produced_by` | `experiments/olfaction/week1.py` |
@@ -266,7 +278,8 @@ graph LR
     n16["V3_WHY_CONSTRUCTIVE"]
     n17["FLYHASH_RESULTS"]
     n18["flyhash_README"]
-    n19["olfaction_README"]
+    n19["OLFACTION_RESULTS"]
+    n20["olfaction_README"]
     n0 --> n13
     n1 --> n15
     n2 --> n3
@@ -302,6 +315,7 @@ graph LR
     n17 --> n18
     n18 --> n3
     n18 --> n9
-    n19 --> n3
-    n19 --> n18
+    n19 --> n20
+    n20 --> n3
+    n20 --> n18
 ```
